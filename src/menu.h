@@ -10,12 +10,13 @@
 #define HOST_OPERATIONS_NO_TEMPLATE UINT32_MAX
 #define HOST_OPERATIONS_MISSION_SLOTS 3u
 
-/* HellForge's own /WarSeason/GalacticWarEffects (its embedded galactic-war-effects.json) defines only these, so they
- * are the effects a joiner without mods can name; others still reach joiners as IDs but show as a question mark. */
+/* HellForge 0.5's own /WarSeason/GalacticWarEffects (its embedded galactic-war-effects.json, 25 records; 0.4.0-beta had
+ * 24, without 1386) defines only these, so they are the effects a joiner without mods can name; others still reach
+ * joiners as IDs but show as a question mark. */
 static inline bool joiner_knows_effect(uint32_t id)
 {
     static const uint32_t ids[] = {1202, 1203, 1243, 1244, 1245, 1248, 1249, 1303, 1306, 1307, 1308, 1309,
-                                   1310, 1360, 1361, 1377, 1378, 1379, 1380, 1400, 1401, 1402, 1403, 1413};
+                                   1310, 1360, 1361, 1377, 1378, 1379, 1380, 1386, 1400, 1401, 1402, 1403, 1413};
     for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i)
         if (ids[i] == id) return true;
     return false;

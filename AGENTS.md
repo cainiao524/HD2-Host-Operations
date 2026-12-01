@@ -111,10 +111,10 @@ python build.py --hf-root "F:\Game\A\HD2\HellForge" --warnings-as-errors
 
 - **客機怎麼得到行動：** Operation_Create 只送出 `{operationSettingsId, seed, planetIndex, race, difficulty, missions[{index}]}`，客機用自己的範本表加上種子算出任務。所以**換整個任務組可以同步給客機**，但**自選任務 1–3 只有主機的遊戲會改**，沒裝模組的客機會不一致。選單裡有寫這個警告。
 - **選單的變種組合（test20）：** 已改成和 HellForge 一致。
-  - 孢裂變種只有 1244（拿掉 1386）；入侵艦隊只有 1413（拿掉 1414）；毒瘴改成即時戰況用的 1433＋1434（拿掉沒人用的 1432）。
+  - 孢裂變種是 1244＋1386（fix/spore-burst-1386：HellForge 0.5.0-beta 起內建 1386，並把它當作 1244 的 flag；0.4.0-beta 沒有）；入侵艦隊只有 1413（拿掉 1414）；毒瘴改成即時戰況用的 1433＋1434（拿掉沒人用的 1432）。
   - 每個詞條都標上 [客機可見]、[客機部分可見] 或 [客機顯示?]；詞條頁的分類多了「客機可見（HellForge 有定義）」。
   - 毒瘴和腐蝕變種在遊戲 25480438 的文本裡找不到，這個版本可能沒有。
-- **詞條定義：** 每台遊戲向自己的本機後端讀 `/WarSeason/GalacticWarEffects`。HellForge 0.4.0-beta 只內建 24 筆定義（`src/HellForge.LocalBackend/galactic-war-effects.json`），定義以外的 ID 會顯示成紫色問號。
+- **詞條定義：** 每台遊戲向自己的本機後端讀 `/WarSeason/GalacticWarEffects`。HellForge 0.5.0-beta 內建 25 筆定義（0.4.0-beta 是 24 筆，沒有 1386；`src/HellForge.LocalBackend/galactic-war-effects.json`），定義以外的 ID 會顯示成紫色問號。
   - 變種是一對效果：例如破地變種 `1303` 是 type 40，讓變種敵人進入可生成的名單；`1310` 是 type 71，負責星圖標記。
 - **詞條能不能同步給客機，本模組還沒驗證。**
   - **已確認的只有房主端：** test19 的組隊紀錄裡，房主進任務時帶著 `1303`、`1310`（日誌 `mission start (host)`）。

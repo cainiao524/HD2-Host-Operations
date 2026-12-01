@@ -727,7 +727,7 @@ const size_t biome_count = sizeof(biomes) / sizeof(biomes[0]);
 
 const VariantEntry variants[] = {
     { { 1243u, 1245u, 0u }, 2u, "掠食变种", "掠食 | bugs_super_predator | Unresolved effect #1243 | 掠食者变种（敌人） | PREDATOR STRAIN (Enemies) | PREDATOR STRAIN | presence:bugs_super_predator | 掠食者变种" },
-    { { 1244u, 0u, 0u }, 2u, "孢裂变种", "阴霾 | bugs_gloom | Unresolved effect #1244 | 孢子爆裂变种（敌人） | Spore Burst Strain (Enemies) | SPORE BURST STRAIN | presence:bugs_gloom | 孢子爆裂变种" },
+    { { 1244u, 1386u, 0u }, 2u, "孢裂变种", "阴霾 | bugs_gloom | Unresolved effect #1244 | 孢子爆裂变种（敌人） | Spore Burst Strain (Enemies) | SPORE BURST STRAIN | presence:bugs_gloom | 孢子爆裂变种" },
     { { 1303u, 1310u, 0u }, 2u, "爆裂变种", "掘地 | bugs_burrower | Unresolved effect #1303 | 破地变种（敌人） | RUPTURE STRAIN (ENEMIES) | RUPTURE STRAIN | presence:bugs_burrower | 破地变种" },
     { { 1306u, 1309u, 0u }, 2u, "蟑龙", "bugs_dragon | Unresolved effect #1306 | 龙蟑（敌人） | DRAGONROACHES (Enemies) | DRAGONROACHES | presence:bugs_dragon | 龙蟑" },
     { { 1307u, 1308u, 0u }, 2u, "霸王虫", "bugs_hive_lord | Unresolved effect #1307 | 虫巢领主（敌人） | HIVE LORDS (Enemies) | HIVE LORDS | presence:bugs_hive_lord | 虫巢领主" },
