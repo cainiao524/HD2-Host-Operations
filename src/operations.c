@@ -860,7 +860,7 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf, HfMod *mod)
         strcmp(hf->build_id(), "25480438")) return 1;
     api = hf;
     self = mod;
-    api->log(self, "Press F11 on the ship for host operations (test22: in-game planet and operation editor)");
+    api->log(self, "Press F11 on the ship for host operations (test23: in-game planet and operation editor)");
     if (hf->on(mod, HF_EVENT_SESSION_END, session_end, NULL)) return 1;
     if (!overlay_start(hf, mod)) return 1;
     return hf->on_game_thread(mod, on_tick, NULL) ? 0 : 1;
