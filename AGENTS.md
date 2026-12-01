@@ -100,7 +100,24 @@ python build.py --hf-root "F:\Game\A\HD2\HellForge" --warnings-as-errors
    - 同步碼的來回測試在 `tests/sync_code_test.c`，結果全部通過：能完整還原，大小寫不影響，改錯一個字元會被拒絕。
 5. **立即套用（test22）：** 拿掉了「有行動進行中就排隊」的限制，房主送出的修改一律立刻 `arm()`。進行中的行動會在下一幀由 `apply_active_world` 套上新的地形和詞條；任務組和任務只影響之後產生的任務卡和任務。
 6. **行動結束後（test17）：** 不論完成、放棄或中途退出，星球都維持開放。回到飛船後會主動重建一次戰況。「臨時開放」持續到撤回開放或關閉遊戲。
-7. **輸入處理（test13 起，和 F8 同一套）：**
+7. **放開限制與鎖定（feat/unlock-and-lock，尚未發版）：**
+   - **任意入口編號：** `valid_preset()`、`problem()` 只檢查編號 < `HOST_OPERATIONS_MAX_PLANETS`（512）。`arm()` 再讀戰況：編號必須 < `DefinitionCount`，那一格的 settingsHash 不能是 0（空格，例如火星 #263）。名單的 hash 和戰況不同時，改用戰況的 hash（行動進行中則用 `armed.settings_hash`），日誌 `board settingsHash … differs`。名單以外的星球沒有名稱、原始陣營為 0。
+   - **`OperationPreset.flags`：** `HOST_OPERATIONS_FLAG_LOCKED`（1）、`_REPLACE_EFFECTS`（2）、`_FORCE_FACTION`（4）。
+   - **取代原詞條：** `merge_effects()` 不放入星球原有的詞條；`stage_world()` 在詞條數為 0 時也會寫入數量（清空）；`snapshot_has_effects()` 另外比對數量。
+   - **不出任務的詞條：** `effect_stops_missions()`（`menu.h`）是 HellForge 0.5 `PlanetModifiers.NoMissions` 的 7 個 ID；選單標 [不出任務]，`arm()` 合併後檢查並在訊息和日誌（`mission-stopping effect`）提醒。
+   - **強制陣營：** `arm()` 在旗標開著時保留所選陣營，不改成範本的。`build_row_detour` 照舊寫入 +36，遊戲產生不出來時還原成原版那一列。範本停用（header[1] = 0，也就是範本 19）只提醒、不擋。
+   - **鎖定：** `MENU_LOCK_AND_OPEN`（保存並鎖定）、`MENU_UNLOCK`。
+     - `apply_active_world()`：鎖定時不需要行動進行中，任何狀態都對入口星球寫入即時戰況；每 `LockCheckMs`（750 ms）比對一次，被蓋掉就還原再寫（`restore_changes()` 只還原仍是本模組寫入的值，所以會保留後端最新的值當作原值）。日誌 `Locked planet … written again`。
+     - `refresh_detour()`：鎖定時不限飛船狀態（仍限遊戲執行緒和房主）。
+     - 行動結束時（`on_tick`）鎖定中不呼叫 `restore_active_world()`，只 `refresh()`。
+     - 鎖定且入口星球的行動進行中：改星球、任務組、任務 1–3、陣營或強制陣營的請求、以及「撤回開放」，都存在 `after_operation`，行動結束時再送出；只改地形或詞條的請求立刻 `arm()`。
+     - 「解鎖」清掉旗標、重新保存；沒有行動時立刻還原並刷新，行動進行中則留到行動結束時照一般流程還原。
+     - `arm()` 一開始就先 `restore_active_world()`，讀到的是戰況原本的值；拿掉的詞條不會從鎖定那一層又被合併回來。
+     - **進行中的那一列行動（`+0x78e88`）從來不寫。** 所有寫入只有 settingsHash、enabled、faction、effects、戰役列、候選任務卡（+8、+36）和挑選任務的輸出。
+   - **存檔 version 4：** 多了 `locked`、`replace_effects`、`force_faction`（0/1）。version 1–3 照舊讀得了；version 3 檔案不能有這些欄位。
+   - **同步碼 version 2：** 有「取代原詞條」或「強制陣營」時，在 CRC 前多一個 flags 位元組；沒有時仍輸出 version 1，和 test23 一模一樣。鎖定不放進同步碼。
+   - **測試：** `tests/lock_mode.c`（鎖定、行動結束、排隊、解鎖延後、撤回延後、行動列不變、取代、強制陣營、範本 19、存檔和同步碼格式）、`tests/entry_planet.c`（任意入口編號）。
+8. **輸入處理（test13 起，和 F8 同一套）：**
    - 用 `SetWindowLongPtrW` 接到遊戲的視窗處理函式前面。
    - 選單開著時：鍵盤、滑鼠和 WM_INPUT 都交給選單（WM_INPUT 用 `DefWindowProc` 處理掉）；`GetRawInputBuffer` 全部清空並回傳 0；忽略遊戲呼叫的 `ClipCursor` / `SetCursorPos`；開啟時解除游標鎖定。
    - 選單關著時：除了 F11 之外完全不處理，遊戲自己會重新鎖游標。
@@ -122,7 +139,7 @@ python build.py --hf-root "F:\Game\A\HD2\HellForge" --warnings-as-errors
   - **原生封包：** HellForge 透過 Steam 轉送原生遊戲封包，但目前的紀錄判斷不了客機有沒有收到 F11 加上的 ID，也不知道客機有沒有真的刷出變種敵人。
   - **早期證據：** 2026-11-24 用參考模組 0.2.0 測試時，客機出現紫色問號，表示 ID 可能有送到。
   - **客機自己的分配：** HellForge 各機的本機後端也會自己分配變種（`OpenWar.cs`）。入房時只用 `war.clock` 對齊房主的戰況時間，種子仍取自各自的啟動設定；種子不同時，客機會載入哪些變種，HellForge 官方也列為待測。
-- **火星：** 是 #263，內容 hash `1893896155`（planet_tutorial）。但目前的戰況板沒有 #263 的定義，所以會出現 `Unavailable entry planet=263`，**火星還不能當入口**。
+- **火星：** 是 #263，內容 hash `1893896155`（planet_tutorial）。但 war 801 的 planetInfos 沒有 #263（273 顆，只缺這格），所以會出現 `Unavailable entry planet=263`，**火星還不能當入口**；任意編號開放後這格仍是空格，照樣不能用。
 - **沒有名稱的地形：** 像 `planet_313` 這種沒綁星球的地形，任務裡的星球名稱會顯示「保密地點」（推測和名稱來源有關）。
 - **城市：** 由行動類型決定，也就是範本 2、3、10、11、17、18、22，不是由地形決定。
 - **殖民地：** 要同時符合兩個條件：任務允許殖民地，而且地形本身有殖民地區域。

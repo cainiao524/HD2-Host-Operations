@@ -14,7 +14,7 @@
 #include "effects.h"
 #include "i18n.h"
 
-enum { STATUS_LENGTH = 320 };
+enum { STATUS_LENGTH = 640 };
 
 static SRWLOCK menu_lock = SRWLOCK_INIT;
 static volatile LONG shutdown_requested;
@@ -110,16 +110,6 @@ void menu_set_enabled(bool enabled)
     ReleaseSRWLockExclusive(&menu_lock);
 }
 
-static const PlanetEntry *find_planet(uint32_t index)
-{
-    if (index != HOST_OPERATIONS_NO_INDEX) {
-        for (size_t i = 0; i < planet_count; ++i)
-            if (planets[i].index == index)
-                return &planets[i];
-    }
-    return NULL;
-}
-
 static bool known_faction(uint32_t faction)
 {
     return faction == 0 || (faction >= 2 && faction <= 4);
@@ -128,9 +118,11 @@ static bool known_faction(uint32_t faction)
 static bool valid_preset(const OperationPreset *preset)
 {
     /* The difficulty field is kept in the file for old presets but never checked or used. */
-    if (!find_planet(preset->planet) ||
+    /* Any planet index the board can hold: the catalogue only names them; the game's board decides at arm(). */
+    if (preset->planet >= HOST_OPERATIONS_MAX_PLANETS ||
         (preset->region != HOST_OPERATIONS_NO_INDEX && preset->region >= 8) ||
         !known_faction(preset->faction) || preset->effect_count > HOST_OPERATIONS_MAX_EFFECTS ||
+        (preset->flags & ~HOST_OPERATIONS_FLAGS_KNOWN) ||
         (preset->template_index != HOST_OPERATIONS_NO_TEMPLATE && preset->template_index >= HOST_OPERATIONS_TEMPLATES))
         return false;
 
@@ -271,7 +263,7 @@ static bool expand_legacy_groups(OperationPreset *preset)
 static bool parse_preset(wchar_t *text, OperationPreset *out)
 {
     OperationPreset preset = {.template_index = HOST_OPERATIONS_NO_TEMPLATE};
-    uint32_t version = 0;
+    uint32_t version = 0, locked = 0, replace_effects = 0, force_faction = 0;
     const struct { const wchar_t *key; uint32_t *value; } fields[] = {
         {L"version", &version}, {L"planet", &preset.planet}, {L"region", &preset.region},
         {L"difficulty", &preset.difficulty}, {L"operation_template", &preset.operation_template},
@@ -280,6 +272,8 @@ static bool parse_preset(wchar_t *text, OperationPreset *out)
         {L"template_index", &preset.template_index}, {L"seed", &preset.seed},
         /* optional (test15) */
         {L"mission1", &preset.missions[0]}, {L"mission2", &preset.missions[1]}, {L"mission3", &preset.missions[2]},
+        /* optional (version 4) */
+        {L"locked", &locked}, {L"replace_effects", &replace_effects}, {L"force_faction", &force_faction},
     };
     const unsigned base_fields = (1u << 8) - 1;
     unsigned seen = 0;
@@ -330,9 +324,13 @@ static bool parse_preset(wchar_t *text, OperationPreset *out)
     preset.operation_template = 0;
     preset.difficulty = 0;
     preset.seed = 0;
-    const unsigned optional = 7u << 10;
-    const unsigned required = version == 3 ? ((1u << ARRAYSIZE(fields)) - 1) & ~optional : base_fields;
-    if ((seen & ~optional) != required || version < 1 || version > 3 ||
+    const unsigned optional = 7u << 10 | 7u << 13;
+    const unsigned required = version >= 3 ? ((1u << ARRAYSIZE(fields)) - 1) & ~optional : base_fields;
+    if (locked > 1 || replace_effects > 1 || force_faction > 1 || (version < 4 && (seen & 7u << 13)))
+        return false;
+    preset.flags = (locked ? HOST_OPERATIONS_FLAG_LOCKED : 0) | (replace_effects ? HOST_OPERATIONS_FLAG_REPLACE_EFFECTS : 0) |
+                   (force_faction ? HOST_OPERATIONS_FLAG_FORCE_FACTION : 0);
+    if ((seen & ~optional) != required || version < 1 || version > 4 ||
         (version == 1 && !expand_legacy_groups(&preset)) || !valid_preset(&preset))
         return false;
     *out = preset;
@@ -395,13 +393,16 @@ static bool write_preset(const OperationPreset *preset)
 {
     char bytes[PRESET_FILE_LIMIT];
     int length = snprintf(bytes, sizeof bytes,
-        "[HostOperations]\r\nversion=3\r\nplanet=%" PRIu32 "\r\nregion=%" PRIu32
+        "[HostOperations]\r\nversion=4\r\nplanet=%" PRIu32 "\r\nregion=%" PRIu32
         "\r\ndifficulty=%" PRIu32 "\r\noperation_template=%" PRIu32 "\r\nbiome=%" PRIu32
         "\r\nfaction=%" PRIu32 "\r\ntemplate_index=%" PRIu32 "\r\nseed=%" PRIu32
-        "\r\nmission1=%" PRIu32 "\r\nmission2=%" PRIu32 "\r\nmission3=%" PRIu32 "\r\neffects=",
+        "\r\nmission1=%" PRIu32 "\r\nmission2=%" PRIu32 "\r\nmission3=%" PRIu32
+        "\r\nlocked=%u\r\nreplace_effects=%u\r\nforce_faction=%u\r\neffects=",
         preset->planet, preset->region, preset->difficulty, preset->operation_template,
         preset->biome, preset->faction, preset->template_index, preset->seed,
-        preset->missions[0], preset->missions[1], preset->missions[2]);
+        preset->missions[0], preset->missions[1], preset->missions[2],
+        (preset->flags & HOST_OPERATIONS_FLAG_LOCKED) ? 1u : 0u, (preset->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) ? 1u : 0u,
+        (preset->flags & HOST_OPERATIONS_FLAG_FORCE_FACTION) ? 1u : 0u);
     if (length < 0 || (size_t)length >= sizeof bytes)
         return false;
     for (uint32_t i = 0; i < preset->effect_count; ++i) {
@@ -434,8 +435,10 @@ static bool write_preset(const OperationPreset *preset)
 }
 
 /* Sync code layout (little endian): version 1, planet u16, biome u32, faction u8, template u8 (0xFF: the game's own),
- * missions 3 x u32, effect count u8, effects u32 each, then CRC-16/CCITT of all of that. */
-enum { CODE_VERSION = 1, CODE_BYTES = 1 + 2 + 4 + 1 + 1 + 4 * HOST_OPERATIONS_MISSION_SLOTS + 1 + 4 * HOST_OPERATIONS_MAX_EFFECTS + 2 };
+ * missions 3 x u32, effect count u8, effects u32 each, then CRC-16/CCITT of all of that. Version 2 (only when a
+ * shared flag is on, so other codes stay readable by older builds) adds a flags u8 before the CRC. */
+enum { CODE_VERSION = 1, CODE_VERSION_FLAGS = 2,
+       CODE_BYTES = 1 + 2 + 4 + 1 + 1 + 4 * HOST_OPERATIONS_MISSION_SLOTS + 1 + 4 * HOST_OPERATIONS_MAX_EFFECTS + 1 + 2 };
 static const char code_digits[] = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 static const char code_prefix[] = "HF1-";
 
@@ -465,7 +468,8 @@ bool menu_preset_code(const OperationPreset *preset, char *out, size_t capacity)
     if (!preset || !out || !valid_preset(preset) || preset->planet > 0xFFFF) return false;
     unsigned char bytes[CODE_BYTES];
     size_t n = 0;
-    bytes[n++] = CODE_VERSION;
+    const uint32_t shared = preset->flags & HOST_OPERATIONS_FLAGS_SHARED;
+    bytes[n++] = shared ? CODE_VERSION_FLAGS : CODE_VERSION;
     bytes[n++] = (unsigned char)preset->planet;
     bytes[n++] = (unsigned char)(preset->planet >> 8);
     put_u32(bytes + n, preset->biome); n += 4;
@@ -474,6 +478,7 @@ bool menu_preset_code(const OperationPreset *preset, char *out, size_t capacity)
     for (uint32_t i = 0; i < HOST_OPERATIONS_MISSION_SLOTS; ++i) { put_u32(bytes + n, preset->missions[i]); n += 4; }
     bytes[n++] = (unsigned char)preset->effect_count;
     for (uint32_t i = 0; i < preset->effect_count; ++i) { put_u32(bytes + n, preset->effects[i]); n += 4; }
+    if (shared) bytes[n++] = (unsigned char)shared;
     const uint16_t crc = code_crc(bytes, n);
     bytes[n++] = (unsigned char)crc;
     bytes[n++] = (unsigned char)(crc >> 8);
@@ -525,10 +530,11 @@ bool menu_parse_code(const char *text, OperationPreset *out)
         }
     }
     const size_t fixed = 1 + 2 + 4 + 1 + 1 + 4 * HOST_OPERATIONS_MISSION_SLOTS + 1;
-    if (n < fixed + 2 || bytes[0] != CODE_VERSION) return false;
+    if (n < fixed + 2 || (bytes[0] != CODE_VERSION && bytes[0] != CODE_VERSION_FLAGS)) return false;
+    const size_t extra = bytes[0] == CODE_VERSION_FLAGS ? 1 : 0;
     const uint32_t effects = bytes[fixed - 1];
-    if (effects > HOST_OPERATIONS_MAX_EFFECTS || n < fixed + 4 * effects + 2) return false;
-    const size_t body = fixed + 4 * effects;
+    if (effects > HOST_OPERATIONS_MAX_EFFECTS || n < fixed + 4 * effects + extra + 2) return false;
+    const size_t body = fixed + 4 * effects + extra;
     if (code_crc(bytes, body) != (uint16_t)(bytes[body] | bytes[body + 1] << 8)) return false;
     OperationPreset preset = {0};
     size_t at = 1;
@@ -541,6 +547,10 @@ bool menu_parse_code(const char *text, OperationPreset *out)
     for (uint32_t i = 0; i < HOST_OPERATIONS_MISSION_SLOTS; ++i) { preset.missions[i] = get_u32(bytes + at); at += 4; }
     preset.effect_count = bytes[at++];
     for (uint32_t i = 0; i < preset.effect_count; ++i) { preset.effects[i] = get_u32(bytes + at); at += 4; }
+    if (extra) {
+        preset.flags = bytes[at++];
+        if (!preset.flags || (preset.flags & ~HOST_OPERATIONS_FLAGS_SHARED)) return false;
+    }
     if (!valid_preset(&preset)) return false;
     *out = preset;
     return true;
@@ -634,11 +644,25 @@ void host_ui_status(wchar_t *status, size_t capacity, bool *editable, bool *pend
     ReleaseSRWLockShared(&menu_lock);
 }
 
+static volatile LONG planet_locked;
+
+void menu_set_locked(bool locked)
+{
+    InterlockedExchange(&planet_locked, locked ? 1 : 0);
+}
+
+bool menu_locked(void)
+{
+    return InterlockedCompareExchange(&planet_locked, 0, 0) != 0;
+}
+
 bool host_ui_submit(MenuCommand command, const OperationPreset *preset)
 {
-    if (command != MENU_CLOSE_PLANET && command != MENU_OPEN_TEMPORARILY && command != MENU_SAVE_AND_OPEN)
+    if (command != MENU_CLOSE_PLANET && command != MENU_OPEN_TEMPORARILY && command != MENU_SAVE_AND_OPEN &&
+        command != MENU_LOCK_AND_OPEN && command != MENU_UNLOCK)
         return false;
-    if (command != MENU_CLOSE_PLANET && (!preset || !valid_preset(preset))) {
+    const bool needs_preset = command != MENU_CLOSE_PLANET && command != MENU_UNLOCK;
+    if (needs_preset && (!preset || !valid_preset(preset))) {
         menu_report(tr(T_OP_CHECK));
         return false;
     }

@@ -36,6 +36,8 @@ static const wchar_t *const texts[T_COUNT][LANG_COUNT] = {
     [T_BTN_CLOSE] = {L"撤回開放", L"Withdraw"},
     [T_BTN_SAVE] = {L"保存並開放", L"Save and open"},
     [T_BTN_TEMPORARY] = {L"臨時開放", L"Open (this session)"},
+    [T_BTN_LOCK] = {L"修改並鎖定", L"Change and lock"},
+    [T_BTN_UNLOCK] = {L"解鎖", L"Unlock"},
 
     [T_FACTION_NATIVE] = {L"自動陣營", L"Auto faction"},
     [T_FACTION_BUGS] = {L"蟲族", L"Terminids"},
@@ -133,7 +135,7 @@ static const wchar_t *const texts[T_COUNT][LANG_COUNT] = {
     [T_OP_NOT_READY] = {L"戰術桌還沒準備好。", L"The war table isn't ready yet."},
     [T_OP_CHECK] = {L"請檢查難度與詞條數量。", L"Check the difficulty and the number of effects."},
     [T_OP_SELECTION] = {L"這個構建的原生行動選擇入口沒有通過檢查。", L"This build's native operation picker failed its checks."},
-    [T_OP_PLANET] = {L"請選一顆已登記的星球。", L"Choose a registered planet."},
+    [T_OP_PLANET] = {L"這個星球編號不在目前的戰況裡。", L"This planet index is not on the current war board."},
     [T_OP_NO_IDENTITY] = {L"戰況板上沒有這顆星的同構建定義（看日誌的 board 段落）。", L"The war board has no definition of this planet for this build (see the log's board lines)."},
     [T_OP_NO_REGION] = {L"目前戰況沒有這顆星的原版區域。", L"The war has no native region of this planet."},
     [T_OP_FACTION] = {L"這顆星沒有敵人陣營，請選一個。", L"This planet has no enemy faction; choose one."},

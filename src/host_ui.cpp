@@ -267,6 +267,9 @@ struct Catalogue {
         unsigned count = 0, known = 0;
         for (size_t i = 0; i < 3 && ids[i]; ++i, ++count) known += joiner_knows_effect(ids[i]);
         label += std::string("  ·  [") + t(known == count ? T_TIER_ALL : known ? T_TIER_PART : T_TIER_NONE) + "]";
+        bool stops = false;
+        for (size_t i = 0; i < 3 && ids[i]; ++i) stops |= effect_stops_missions(ids[i]);
+        if (stops) label += local("  ·  [不出任務]", "  ·  [no missions]");
         effects.push_back({{ids[0], ids[1], ids[2]}, index, group, known == count, label,
                            search_key(label + " " + name + " " + aliases + " " + zh + " " + en +
                                       (official ? " " + game_all(*official) : std::string()))});
@@ -318,6 +321,7 @@ struct Catalogue {
             std::string label = official ? std::to_string(i) + " · " + faction_name(template_faction(i)) + " · " + official :
                                            utf8(template_name(i));
             if (i == 7) label += local("（請在戰術桌選 D1）", " (select D1 on the war table)");
+            if (i == HOST_OPERATIONS_DISABLED_TEMPLATE) label += local("  ·  [停用]", "  ·  [disabled]");
             task.push_back(choice(i, label, utf8(template_name(i)) + " " + game_all(template_text[i])));
             task.back().category = static_cast<int>(template_faction(i));
         }
@@ -421,7 +425,8 @@ bool choice_list(ListKind kind, ListFilter &filter, const std::vector<Choice> &r
                                                 ImGuiInputTextFlags_EnterReturnsTrue);
     changed |= ImGui::IsItemEdited();
     const Query query(filter.search);
-    const bool custom = kind == ListKind::Terrain && filter.category == All && query.numeric && !find_choice(rows, query.id);
+    const bool custom = (kind == ListKind::Terrain || (kind == ListKind::Planet && query.id < HOST_OPERATIONS_MAX_PLANETS)) &&
+                        filter.category == All && query.numeric && !find_choice(rows, query.id);
     bool picked = false;
     auto &visible = filter.visible;
     visible.clear();
@@ -449,7 +454,8 @@ bool choice_list(ListKind kind, ListFilter &filter, const std::vector<Choice> &r
             }
         }
         if (custom) {
-            const std::string label = local("使用地形 hash ", "Use terrain hash ") + std::to_string(query.id);
+            const std::string label = (kind == ListKind::Planet ? local("使用星球編號 #", "Use planet index #") :
+                                       local("使用地形 hash ", "Use terrain hash ")) + std::to_string(query.id);
             if (ImGui::Selectable(label.c_str(), value == query.id)) { value = query.id; picked = true; }
         } else if (visible.empty()) {
             const char *none = kind == ListKind::Planet ? t(T_LAND_NO_PLANET) : kind == ListKind::Terrain ?
@@ -521,6 +527,21 @@ void draw_effects(Editor &ui)
         }
         ImGui::EndCombo();
     }
+    bool replace = (ui.draft.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) != 0;
+    if (ImGui::Checkbox(local("取代原詞條（拿掉星球原有的詞條，只用所選的；仍最多 32 個）",
+                              "Replace the planet's effects (drop its own, keep only these; still 32 at most)"), &replace))
+        ui.draft.flags = replace ? ui.draft.flags | HOST_OPERATIONS_FLAG_REPLACE_EFFECTS : ui.draft.flags & ~HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+    {
+        std::string stopping;
+        for (uint32_t i = 0; i < ui.draft.effect_count; ++i)
+            if (effect_stops_missions(ui.draft.effects[i])) stopping += (stopping.empty() ? "#" : ", #") + std::to_string(ui.draft.effects[i]);
+        if (!stopping.empty()) {
+            ImGui::PushStyleColor(ImGuiCol_Text, amber);
+            ImGui::TextWrapped("%s%s", local("注意：所選詞條裡有會讓星球不出任務的 ID：", "Note: these selected IDs stop the planet from offering missions: "),
+                               stopping.c_str());
+            ImGui::PopStyleColor();
+        }
+    }
     ImGui::SetNextItemWidth(-FLT_MIN);
     reset_scroll |= ImGui::InputTextWithHint("##effectSearch", t(T_CUE_EFFECT), ui.effect_search, sizeof ui.effect_search);
     const Query q(ui.effect_search);
@@ -584,7 +605,14 @@ void draw_operation(Editor &ui)
         const uint32_t faction = template_faction(p.template_index);
         if (faction) p.faction = faction;
     }
-    const uint32_t required = template_faction(p.template_index);
+    const bool force = (p.flags & HOST_OPERATIONS_FLAG_FORCE_FACTION) != 0;
+    const uint32_t required = force ? 0u : template_faction(p.template_index);
+    if (p.template_index == HOST_OPERATIONS_DISABLED_TEMPLATE) {
+        ImGui::PushStyleColor(ImGuiCol_Text, amber);
+        ImGui::TextWrapped("%s", local("注意：這個任務組在遊戲裡是停用的，可能產生不出任務卡。",
+                                       "Note: the game disables this template; cards may fail to generate."));
+        ImGui::PopStyleColor();
+    }
     ImGui::TextUnformatted(t(T_LBL_FACTION));
     ImGui::SetNextItemWidth(-FLT_MIN);
     if (ImGui::BeginCombo("##faction", faction_name(p.faction))) {
@@ -596,6 +624,16 @@ void draw_operation(Editor &ui)
         ImGui::EndCombo();
     }
     if (required) ImGui::TextDisabled("%s", local("陣營由任務組模板決定。", "The operation template sets the faction."));
+    bool forced = force;
+    if (ImGui::Checkbox(local("進階：強制陣營（可和任務組不同）", "Advanced: force the faction (may differ from the template)"), &forced))
+        p.flags = forced ? p.flags | HOST_OPERATIONS_FLAG_FORCE_FACTION : p.flags & ~HOST_OPERATIONS_FLAG_FORCE_FACTION;
+    const uint32_t own = template_faction(p.template_index);
+    if (force && own && p.faction && p.faction != own) {
+        ImGui::PushStyleColor(ImGuiCol_Text, amber);
+        ImGui::TextWrapped("%s", local("注意：陣營和任務組不同，任務卡可能產生不出來，或敵人和任務不對。",
+                                       "Note: the faction differs from the template's; cards may fail to generate or have other enemies."));
+        ImGui::PopStyleColor();
+    }
     ImGui::TextDisabled("%s", local("難度由戰術桌選擇，模組不更動難度。", "The war table sets the difficulty; the mod leaves it alone."));
 }
 
@@ -695,7 +733,7 @@ void draw_missions(Editor &ui)
 std::string problem(const Editor &ui)
 {
     const OperationPreset &p = ui.draft;
-    if (!find_choice(ui.catalog.planet, p.planet)) {
+    if (p.planet >= HOST_OPERATIONS_MAX_PLANETS) {
         if (p.planet == HOST_OPERATIONS_NO_INDEX) return t(T_ERR_PLANET);
         return "#" + std::to_string(p.planet) + "  ·  " + t(T_ERR_PLANET);
     }
@@ -705,7 +743,7 @@ std::string problem(const Editor &ui)
     if (p.template_index != HOST_OPERATIONS_NO_TEMPLATE && p.template_index >= HOST_OPERATIONS_TEMPLATES)
         return local("請選擇 0–24 號模板或原版生成。", "Choose template 0–24 or the game's own.");
     const uint32_t required = template_faction(p.template_index);
-    if (required && required != p.faction)
+    if (required && required != p.faction && !(p.flags & HOST_OPERATIONS_FLAG_FORCE_FACTION))
         return std::string(local("此模板需要的陣營為 ", "This template requires ")) + faction_name(required);
     return {};
 }
@@ -729,6 +767,9 @@ void draw_summary(const Editor &ui)
         }
         ImGui::TextWrapped("%s%s", local("自選任務：", "Chosen missions: "), list.c_str());
     }
+    if (p.flags & (HOST_OPERATIONS_FLAG_REPLACE_EFFECTS | HOST_OPERATIONS_FLAG_FORCE_FACTION))
+        ImGui::TextWrapped("%s%s", (p.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) ? local("取代原詞條  ", "Replace effects  ") : "",
+                           (p.flags & HOST_OPERATIONS_FLAG_FORCE_FACTION) ? local("強制陣營", "Forced faction") : "");
     ImGui::Text(t(T_EFFECT_COUNT), static_cast<unsigned>(p.effect_count), static_cast<unsigned>(HOST_OPERATIONS_MAX_EFFECTS));
     if (p.effect_count) {
         std::string ids;
@@ -741,7 +782,7 @@ void draw_summary(const Editor &ui)
 }
 
 struct Status {
-    wchar_t text[512]{};
+    wchar_t text[640]{};
     bool editable = false, pending = false;
     void read() { host_ui_status(text, sizeof text / sizeof *text, &editable, &pending); }
 };
@@ -821,9 +862,11 @@ void draw_sync_code(Editor &ui, Status &status, bool valid_selection)
         ui.code_message_until = ImGui::GetTime() + 8.0;
     }
     ImGui::EndDisabled();
-    ImGui::TextDisabled("%s", local("朋友貼上後，他的遊戲會套用同樣的星球、地形、任務組、任務 1–3 和詞條；加入房間前後都可以。撤回請按「撤回開放」。",
+    ImGui::TextDisabled("%s", local("朋友貼上後，他的遊戲會套用同樣的星球、地形、任務組、任務 1–3 和詞條；加入房間前後都可以。撤回請按「撤回開放」。"
+                                    "「取代原詞條」「強制陣營」也會帶過去，但開了這兩項的同步碼，test23 以前的版本讀不了；鎖定不會帶過去，朋友要自己按。",
                                     "After pasting, a friend's game applies the same planet, terrain, template, missions 1-3 and "
-                                    "effects, before or after joining. Use Withdraw to stop."));
+                                    "effects, before or after joining. Use Withdraw to stop. Replace effects and Force faction "
+                                    "travel too, but such a code can't be read by test23 or older; locking doesn't travel."));
     if (!ui.code_message.empty() && ImGui::GetTime() < ui.code_message_until)
         ImGui::TextWrapped("%s", ui.code_message.c_str());
 }
@@ -878,6 +921,9 @@ void draw_contents(Editor &ui)
     if (!error.empty()) ImGui::TextWrapped("%s", error.c_str());
     ImGui::PopStyleColor();
     const std::string report = utf8(status.text);
+    if (menu_locked())
+        ImGui::TextWrapped("%s", local("【已鎖定】行動結束後也不還原，戰況更新蓋掉時會再寫回；按「解鎖」恢復。",
+                                       "[Locked] Kept after operations end and written again over war updates; press Unlock to stop."));
     if (!report.empty()) ImGui::TextWrapped("%s", report.c_str());
     const bool feedback = ui.feedback != T_COUNT && ImGui::GetTime() < ui.feedback_until;
     const Text state = !status.editable ? T_STATUS_WAIT : status.pending ? T_SUBMIT_PENDING : T_STATUS_READY;
@@ -893,6 +939,10 @@ void draw_contents(Editor &ui)
     ImGui::BeginDisabled(!error.empty());
     action(ui, status, T_BTN_TEMPORARY, MENU_OPEN_TEMPORARILY, primary);
     action(ui, status, T_BTN_SAVE, MENU_SAVE_AND_OPEN, secondary);
+    action(ui, status, T_BTN_LOCK, MENU_LOCK_AND_OPEN, secondary);
+    ImGui::EndDisabled();
+    ImGui::BeginDisabled(!menu_locked());
+    action(ui, status, T_BTN_UNLOCK, MENU_UNLOCK, secondary);
     ImGui::EndDisabled();
     action(ui, status, T_BTN_CLOSE, MENU_CLOSE_PLANET, withdraw);
     ImGui::EndDisabled();

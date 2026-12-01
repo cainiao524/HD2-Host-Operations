@@ -69,6 +69,8 @@ typedef struct Overlay {
 
 typedef struct ArmedOperation {
     OperationPreset preset;
+    /* The preset as it was submitted (Auto faction stays Auto), for saving it again. */
+    OperationPreset request;
     uint32_t settings_hash;
     uint32_t template_id;
     /* Missions 1-3 by mission-table index (UINT32_MAX: the game's own pick) and their IDs, for the log. */
@@ -101,6 +103,19 @@ static ArmedOperation armed;
 static bool request_queued;
 static OperationPreset queued_preset;
 static MenuCommand queued_command;
+/* While a locked planet's operation runs, a change to its planet, template, missions or faction (and withdrawing)
+ * waits here until the operation ends, so the running operation keeps the world it started with. */
+static struct { bool pending; MenuCommand command; OperationPreset preset; } after_operation;
+/* Locked: how often the live world is compared with the lock (the backend's war status is polled about once a minute
+ * and may write over it), and how many times it had to be written again. */
+enum { LockCheckMs = 750 };
+static ULONGLONG lock_next_check;
+static uint32_t lock_rewrites;
+
+static bool is_locked(void)
+{
+    return armed.enabled && (armed.preset.flags & HOST_OPERATIONS_FLAG_LOCKED);
+}
 
 static bool read_bytes(uintptr_t address, void *out, size_t size)
 {
@@ -162,6 +177,8 @@ static bool read_world(uintptr_t base, uint32_t planet, World *world)
 
 static bool snapshot_has_effects(const OperationPreset *preset, const World *world)
 {
+    if ((preset->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) && world->effect_count != preset->effect_count)
+        return false;
     for (uint32_t i = 0; i < preset->effect_count; ++i)
         if (effect_position(world->effects, world->effect_count, preset->effects[i]) == world->effect_count)
             return false;
@@ -172,13 +189,15 @@ static const wchar_t *merge_effects(World *world, const OperationPreset *preset)
 {
     if (preset->effect_count > HOST_OPERATIONS_MAX_EFFECTS)
         return tr(T_OP_MAX_EFFECTS);
-    if (!preset->effect_count)
+    const bool replace = (preset->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) != 0;
+    if (!preset->effect_count && !replace)
         return NULL;
 
-    /* Keep the world's original order and any IDs outside the menu catalog. */
+    /* Keep the world's original order and any IDs outside the menu catalog; "replace" drops the planet's own. */
     uint32_t count = 0;
-    for (uint32_t i = 0; i < world->effect_count; ++i)
-        append_effect_id(world->effects, &count, world->effects[i]);
+    if (!replace)
+        for (uint32_t i = 0; i < world->effect_count; ++i)
+            append_effect_id(world->effects, &count, world->effects[i]);
     for (uint32_t i = 0; i < preset->effect_count; ++i) {
         const uint32_t id = preset->effects[i]; /* any ID: the catalogue only names some of them */
         if (!append_effect_id(world->effects, &count, id))
@@ -262,8 +281,9 @@ static const wchar_t *stage_world(uintptr_t board, const OperationPreset *p, Wor
         !stage_change(overlay, world_row + WorldEnabled, &enabled, sizeof enabled) ||
         !stage_change(overlay, world_row + WorldFaction, &p->faction, sizeof p->faction))
         return tr(T_OP_INVALID);
-    if (p->effect_count &&
-        (!stage_change(overlay, world_row + WorldEffects, world->effects, world->effect_count * sizeof world->effects[0]) ||
+    if ((p->effect_count || (p->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS)) &&
+        ((world->effect_count &&
+          !stage_change(overlay, world_row + WorldEffects, world->effects, world->effect_count * sizeof world->effects[0])) ||
          !stage_change(overlay, world_row + WorldEffectCount, &world->effect_count, sizeof world->effect_count)))
         return tr(T_OP_INVALID);
     return NULL;
@@ -301,8 +321,10 @@ static uintptr_t refresh_detour(uintptr_t board)
 {
     Overlay overlay = {0};
     size_t applied = 0;
+    /* Locked, a refresh outside the ship (loading, the end screen) takes the change too. */
     const bool apply = GetCurrentThreadId() == game_thread && armed.enabled && !restore_failed &&
-                       is_host() && api->game_state(self) == HF_STATE_SHIP && board == game_pointer(BoardPointer);
+                       is_host() && (api->game_state(self) == HF_STATE_SHIP || is_locked()) &&
+                       board == game_pointer(BoardPointer);
     bool good = apply && stage_overlay(board, &armed, &overlay) == NULL && write_changes(&overlay);
     if (good) applied = overlay.count;
     const uintptr_t result = ((RefreshRoutine)original_refresh)(board);
@@ -484,15 +506,35 @@ static bool action_active(uintptr_t board, uint32_t *planet)
 static const wchar_t *arm(uintptr_t board, const OperationPreset *preset, bool saved)
 {
     if (!hook_ready || !board || restore_failed) return tr(T_OP_NOT_READY);
-    if (preset->effect_count > HOST_OPERATIONS_MAX_EFFECTS) return tr(T_OP_CHECK);
+    if (preset->effect_count > HOST_OPERATIONS_MAX_EFFECTS || (preset->flags & ~HOST_OPERATIONS_FLAGS_KNOWN)) return tr(T_OP_CHECK);
+    /* Read the planet as the war has it: the active (or locked) layer is written again at the next tick, also when
+     * this request fails, and an effect taken out of the selection must not come back from that layer. */
+    restore_active_world(board);
+    if (restore_failed) return tr(T_OP_NOT_READY);
     /* A joiner (a friend who pasted the host's sync code) applies the same changes to its own game; the host-only
      * steps (campaign row, war table rebuild) are skipped. */
     const bool joiner = !is_host();
-    const PlanetEntry *target = find_planet(preset->planet);
-    if (!target) return tr(T_OP_PLANET);
+    /* Any index the board holds may be the entry. The catalogue names it and gives its usual settingsHash; without a
+     * catalogue row, or when this war's board has another hash there (another war, HellForge war, custom planets), the
+     * board's own hash is the planet's identity. An empty slot (hash 0, e.g. Mars #263 on war 801) has no planet. */
+    const PlanetEntry *catalog = find_planet(preset->planet);
+    uint32_t definitions = 0, board_hash = 0;
+    if (preset->planet >= HOST_OPERATIONS_MAX_PLANETS || !read_bytes(board + DefinitionCount, &definitions, sizeof definitions) ||
+        definitions > CampaignLimit || preset->planet >= definitions ||
+        !read_bytes(definition_hash_address(board, preset->planet), &board_hash, sizeof board_hash))
+        return tr(T_OP_PLANET);
+    PlanetEntry entry = {preset->planet, board_hash, 0, NULL, NULL};
+    if (catalog) entry = *catalog;
+    if (!catalog || !world_identity(board, entry.index, entry.settings_hash)) {
+        entry.settings_hash = board_hash; /* the live world was put back above, so this is the war's own */
+        if (catalog && entry.settings_hash != catalog->settings_hash)
+            api->log(self, "Entry planet=%u: board settingsHash %u differs from the catalogue's %u; using the board's",
+                     entry.index, entry.settings_hash, catalog->settings_hash);
+    }
+    const PlanetEntry *target = &entry;
     ArmedOperation next = {0};
     World world;
-    if (!world_identity(board, target->index, target->settings_hash) || !read_world(board, target->index, &world)) {
+    if (!entry.settings_hash || !world_identity(board, target->index, target->settings_hash) || !read_world(board, target->index, &world)) {
         static wchar_t missing[200];
         swprintf(missing, ARRAYSIZE(missing),
                  loc(L"目前戰況缺少與 #%u 相符的入口。請改選入口星球，仍可保留所選地形。", L"Planet #%u has no matching entry on this war board. Pick another entry planet. You can keep the terrain."),
@@ -501,15 +543,20 @@ static const wchar_t *arm(uintptr_t board, const OperationPreset *preset, bool s
         return missing;
     }
     uint32_t faction = preset->faction;
+    const bool force_faction = (preset->flags & HOST_OPERATIONS_FLAG_FORCE_FACTION) != 0;
+    bool template_disabled = false, faction_forced = false;
     if (preset->template_index != HOST_OPERATIONS_NO_TEMPLATE) {
         uint32_t header[5];
         if (!original_build || preset->template_index >= TemplateCount ||
             !read_bytes(game + TemplateTable + preset->template_index * TemplateStride, header, sizeof header) ||
             !header[0] || header[2] < 2 || header[2] > 4)
             return loc(L"此構建無法讀取所選任務組。", L"The game template is unavailable on this build.");
-        if (faction && faction != header[2])
-            return loc(L"請將陣營設為自動，或選擇任務組所屬陣營。", L"Choose Auto faction or the faction of the selected template.");
-        faction = header[2];
+        if (faction && faction != header[2] && !force_faction)
+            return loc(L"請將陣營設為自動，或選擇任務組所屬陣營（或開啟「強制陣營」）。",
+                       L"Choose Auto faction or the faction of the selected template (or turn on Force faction).");
+        faction_forced = faction && faction != header[2];
+        if (!faction_forced) faction = header[2];
+        template_disabled = header[1] == 0;
         next.template_id = header[0];
     }
     for (uint32_t i = 0; i < HOST_OPERATIONS_MISSION_SLOTS; ++i) {
@@ -526,6 +573,7 @@ static const wchar_t *arm(uintptr_t board, const OperationPreset *preset, bool s
     if (!faction) faction = 2; /* A neutral entry needs an enemy to generate operation cards. */
     if (faction < 2 || faction > 4) return tr(T_OP_FACTION);
     next.preset = *preset;
+    next.request = *preset;
     next.preset.planet = target->index;
     next.preset.faction = faction;
     next.settings_hash = target->settings_hash;
@@ -561,9 +609,9 @@ static const wchar_t *arm(uintptr_t board, const OperationPreset *preset, bool s
              joiner ? "Joiner follows the sync code" : "Host snapshot applied", target->index,
              preset->biome ? preset->biome : target->settings_hash, faction, preset->template_index, preset->missions[0],
              preset->missions[1], preset->missions[2], ids, next.serial);
-    static wchar_t message[256];
+    static wchar_t message[512];
     wchar_t name[96];
-    if (!MultiByteToWideChar(CP_UTF8, 0, target->name, -1, name, sizeof name / sizeof name[0]))
+    if (!target->name || !MultiByteToWideChar(CP_UTF8, 0, target->name, -1, name, sizeof name / sizeof name[0]))
         swprintf(name, sizeof name / sizeof name[0], tr(T_OP_PLANET_N), target->index);
     wchar_t extras[96] = L"";
     if (preset->biome)
@@ -575,6 +623,39 @@ static const wchar_t *arm(uintptr_t board, const OperationPreset *preset, bool s
                  loc(L"，自選任務 %u 個", L", %u chosen mission(s)"), next.mission_count);
     swprintf(message, sizeof message / sizeof message[0],
              tr(T_OP_OPENED), name, target->index, extras, preset->effect_count);
+    if (preset->flags & HOST_OPERATIONS_FLAG_LOCKED)
+        wcsncat(message, loc(L" 已鎖定：行動結束後也不還原，按「解鎖」才恢復。", L" Locked: kept after operations end, until Unlock."),
+                ARRAYSIZE(message) - wcslen(message) - 1);
+    if (template_disabled)
+        wcsncat(message, loc(L" 注意：這個任務組在遊戲裡是停用的，可能產生不出任務卡。",
+                             L" Note: the game disables this template; cards may fail to generate."),
+                ARRAYSIZE(message) - wcslen(message) - 1);
+    if (faction_forced)
+        wcsncat(message, loc(L" 注意：已強制使用和任務組不同的陣營，任務卡可能產生不出來或敵人不對。",
+                             L" Note: the faction is forced against the template's; cards may fail or have other enemies."),
+                ARRAYSIZE(message) - wcslen(message) - 1);
+    {
+        /* Effects that stop the planet from offering missions, the planet's own included unless they are replaced. */
+        World merged = world;
+        uint32_t stopping[8], stop_count = 0;
+        if (!merge_effects(&merged, preset))
+            for (uint32_t i = 0; i < merged.effect_count && stop_count < ARRAYSIZE(stopping); ++i)
+                if (effect_stops_missions(merged.effects[i])) stopping[stop_count++] = merged.effects[i];
+        if (stop_count) {
+            wchar_t warning[200], ids[96] = L"";
+            char logged[96] = "";
+            for (uint32_t i = 0; i < stop_count; ++i) {
+                swprintf(ids + wcslen(ids), ARRAYSIZE(ids) - wcslen(ids), L"%ls#%u", i ? L", " : L"", stopping[i]);
+                snprintf(logged + strlen(logged), sizeof logged - strlen(logged), "%s%u", i ? "," : "", stopping[i]);
+            }
+            swprintf(warning, ARRAYSIZE(warning),
+                     loc(L" 注意：%ls 會讓星球不出任務（星球原有的可勾「取代原詞條」拿掉）。",
+                         L" Note: %ls stop the planet from offering missions (tick Replace the planet's effects to drop its own)."),
+                     ids);
+            wcsncat(message, warning, ARRAYSIZE(message) - wcslen(message) - 1);
+            api->log(self, "Entry planet %u has mission-stopping effect(s): %s", target->index, logged);
+        }
+    }
     if (next.template_id) {
         const wchar_t *detail = armed.row_failed ?
             (loc(L" 部分任務卡產生失敗。", L" Some requested cards failed to generate.")) :
@@ -697,20 +778,32 @@ static void apply_active_world(uintptr_t board, uint32_t state)
 {
     if (!board || !armed.enabled || restore_failed) return; /* host, or a joiner following the same sync code */
     uint32_t planet;
+    const bool locked = is_locked();
     const bool active = action_active(board, &planet) && planet == armed.preset.planet;
-    if (!active) {
+    if (!active && !locked) {
         if (state == HF_STATE_SHIP) restore_active_world(board);
         return;
     }
+    /* Locked: the entry planet's live world keeps the change in every state, operation or not. */
+    planet = armed.preset.planet;
     World world;
     if (active_board == board && active_revision == armed.serial) {
-        if (!recheck_active_world) return;
+        if (locked) {
+            const ULONGLONG now = GetTickCount64();
+            if (!recheck_active_world && now < lock_next_check) return;
+            lock_next_check = now + LockCheckMs;
+        } else if (!recheck_active_world) {
+            return;
+        }
         recheck_active_world = false;
         uint32_t current_hash;
         if (read_bytes(definition_hash_address(board, planet), &current_hash, sizeof current_hash) &&
             current_hash == (armed.preset.biome ? armed.preset.biome : armed.settings_hash) &&
             read_world(board, planet, &world) && world.enabled && world.faction == armed.preset.faction &&
             snapshot_has_effects(&armed.preset, &world)) return;
+        if (locked && (++lock_rewrites <= 3 || lock_rewrites % 50 == 0))
+            api->log(self, "Locked planet %u was changed outside this mod (e.g. a war status update); written again (%u)",
+                     planet, lock_rewrites);
     }
     restore_active_world(board);
     Overlay changes = {0};
@@ -799,7 +892,7 @@ static void on_tick(HfMod *mod, float dt, void *user)
     if (!editable || !board) return;
     OperationPreset draft = {0};
     MenuCommand command;
-    uint32_t planet;
+    uint32_t planet = UINT32_MAX;
     const bool active = action_active(board, &planet);
     if (armed.enabled && active && planet == armed.preset.planet) armed.saw_action = true;
     /* The operation ended (finished, abandoned or left mid-mission). The planet stays open, saved or not, until the
@@ -807,17 +900,29 @@ static void on_tick(HfMod *mod, float dt, void *user)
      * loading back may have run before this mod could apply anything. */
     if (armed.enabled && armed.saw_action && !active && state == HF_STATE_SHIP) {
         armed.saw_action = false;
-        restore_active_world(board);
+        const bool locked = is_locked();
+        /* Locked: the live world keeps the change; the board is only built again. */
+        if (!locked) restore_active_world(board);
         const bool rebuilt = !joiner && refresh(board);
-        api->log(self, "Operation on planet %u ended; the planet stays open (%s), board rebuilt: %s",
-                 armed.preset.planet, armed.saved ? "saved" : "this session", rebuilt ? "yes" : "no");
-        menu_report(tr(T_OP_TEMP_ENDED));
+        api->log(self, "Operation on planet %u ended; the planet stays open (%s%s), board rebuilt: %s",
+                 armed.preset.planet, armed.saved ? "saved" : "this session", locked ? ", locked" : "", rebuilt ? "yes" : "no");
+        menu_report(locked ? loc(L"行動已結束，鎖定中的修改維持不變，可直接再開下一個行動。",
+                                 L"The operation ended; the locked changes stay for the next one.") : tr(T_OP_TEMP_ENDED));
+        if (after_operation.pending && !request_queued) {
+            after_operation.pending = false;
+            queued_command = after_operation.command;
+            queued_preset = after_operation.preset;
+            request_queued = true;
+            api->log(self, "Applying the change that waited for the operation to end (command %d)", (int)queued_command);
+        }
     }
     if (menu_take_request(&command, &draft)) {
         switch (command) {
             case MENU_OPEN_TEMPORARILY:
             case MENU_SAVE_AND_OPEN:
             case MENU_CLOSE_PLANET:
+            case MENU_LOCK_AND_OPEN:
+            case MENU_UNLOCK:
                 queued_command = command;
                 queued_preset = draft;
                 request_queued = true;
@@ -829,19 +934,66 @@ static void on_tick(HfMod *mod, float dt, void *user)
     if (request_queued) {
         request_queued = false;
         saved_checked = true;
-        if (queued_command == MENU_CLOSE_PLANET) {
+        const bool locked = is_locked();
+        const bool running = armed.enabled && active && planet == armed.preset.planet;
+        if (queued_command == MENU_UNLOCK) {
+            if (!locked) {
+                menu_report(loc(L"目前沒有鎖定的星球。", L"No planet is locked."));
+            } else {
+                armed.preset.flags &= ~HOST_OPERATIONS_FLAG_LOCKED;
+                armed.request.flags &= ~HOST_OPERATIONS_FLAG_LOCKED;
+                if (armed.saved) menu_save_preset(&armed.request);
+                /* While its operation runs the live world stays as it is and is put back when the operation ends. */
+                if (!running) {
+                    restore_active_world(board);
+                    if (!joiner) refresh(board);
+                }
+                api->log(self, "Planet %u unlocked%s", armed.preset.planet, running ? "; restored after its operation" : "");
+                menu_report(running ? loc(L"已解鎖：目前的行動結束後才還原原本的戰況，星球仍維持開放。",
+                                          L"Unlocked: the war's own values come back after the running operation; the planet stays open.") :
+                                      loc(L"已解鎖：星球維持開放，行動結束後會照常還原。",
+                                          L"Unlocked: the planet stays open and is restored after operations as usual."));
+            }
+        } else if (locked && running && queued_command == MENU_CLOSE_PLANET) {
+            after_operation.pending = true;
+            after_operation.command = queued_command;
+            menu_report(loc(L"鎖定中：會在目前的行動結束後撤回。", L"Locked: withdrawn after the running operation ends."));
+        } else if (queued_command == MENU_CLOSE_PLANET) {
             armed.enabled = false;
+            after_operation.pending = false;
             restore_active_world(board);
             if (!joiner) refresh(board);
             menu_report(menu_clear_saved() ? tr(T_OP_WITHDRAWN) : tr(T_OP_WITHDRAWN_SAVE_FAILED));
         } else {
-            menu_report(arm(board, &queued_preset, queued_command == MENU_SAVE_AND_OPEN));
+            OperationPreset next = queued_preset;
+            if (queued_command == MENU_LOCK_AND_OPEN) next.flags |= HOST_OPERATIONS_FLAG_LOCKED;
+            else next.flags &= ~HOST_OPERATIONS_FLAG_LOCKED;
+            /* Locked, the running operation keeps its planet, template, missions and faction until it ends. */
+            const OperationPreset *now = &armed.preset;
+            const bool changes_operation = next.planet != now->planet || next.template_index != now->template_index ||
+                memcmp(next.missions, now->missions, sizeof next.missions) != 0 ||
+                (next.faction && next.faction != now->faction) ||
+                ((next.flags ^ now->flags) & HOST_OPERATIONS_FLAG_FORCE_FACTION);
+            if (locked && running && changes_operation) {
+                after_operation.pending = true;
+                after_operation.command = queued_command;
+                after_operation.preset = queued_preset;
+                api->log(self, "Locked planet %u has a running operation; the new planet/template/missions/faction wait for its end",
+                         armed.preset.planet);
+                menu_report(loc(L"鎖定中且行動進行中：星球、任務組、任務 1–3、陣營的修改會在這個行動結束後套用。",
+                                L"Locked with an operation running: the planet, template, missions 1-3 and faction change after it ends."));
+            } else {
+                if (locked && running) after_operation.pending = false;
+                menu_report(arm(board, &next, queued_command != MENU_OPEN_TEMPORARILY));
+            }
         }
+        menu_set_locked(is_locked());
     } else if (!saved_checked) {
         uint32_t count;
         if (read_bytes(board + DefinitionCount, &count, sizeof count) && count && count <= CampaignLimit) {
             saved_checked = true;
             if (menu_load_saved(&draft)) menu_report(arm(board, &draft, true));
+            menu_set_locked(is_locked());
         }
     }
 }
