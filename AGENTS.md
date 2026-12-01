@@ -1,6 +1,6 @@
 # 交接：local.host-ops-test（自訂星球與任務組）
 
-最後更新：2026-12-01，版本 `0.3.0-test23`。
+最後更新：2026-12-01，版本 `0.3.0-test24`。
 
 ## 目標與硬性要求
 
@@ -100,7 +100,7 @@ python build.py --hf-root "F:\Game\A\HD2\HellForge" --warnings-as-errors
    - 同步碼的來回測試在 `tests/sync_code_test.c`，結果全部通過：能完整還原，大小寫不影響，改錯一個字元會被拒絕。
 5. **立即套用（test22）：** 拿掉了「有行動進行中就排隊」的限制，房主送出的修改一律立刻 `arm()`。進行中的行動會在下一幀由 `apply_active_world` 套上新的地形和詞條；任務組和任務只影響之後產生的任務卡和任務。
 6. **行動結束後（test17）：** 不論完成、放棄或中途退出，星球都維持開放。回到飛船後會主動重建一次戰況。「臨時開放」持續到撤回開放或關閉遊戲。
-7. **放開限制與鎖定（feat/unlock-and-lock，尚未發版）：**
+7. **放開限制與鎖定（test24）：**
    - **任意入口編號：** `valid_preset()`、`problem()` 只檢查編號 < `HOST_OPERATIONS_MAX_PLANETS`（512）。`arm()` 再讀戰況：編號必須 < `DefinitionCount`，那一格的 settingsHash 不能是 0（空格，例如火星 #263）。名單的 hash 和戰況不同時，改用戰況的 hash（行動進行中則用 `armed.settings_hash`），日誌 `board settingsHash … differs`。名單以外的星球沒有名稱、原始陣營為 0。
    - **`OperationPreset.flags`：** `HOST_OPERATIONS_FLAG_LOCKED`（1）、`_REPLACE_EFFECTS`（2）、`_FORCE_FACTION`（4）。
    - **取代原詞條：** `merge_effects()` 不放入星球原有的詞條；`stage_world()` 在詞條數為 0 時也會寫入數量（清空）；`snapshot_has_effects()` 另外比對數量。

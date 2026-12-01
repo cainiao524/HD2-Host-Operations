@@ -1,6 +1,6 @@
 # 自訂星球與任務組
 
-適用 HellForge 0.5.0-beta 以上（SDK 16）、Helldivers 2 構建 25480438。房主和客機都請用 HellForge 0.5.x。目前版本 `0.3.0-test23`。
+適用 HellForge 0.5.0-beta 以上（SDK 16）、Helldivers 2 構建 25480438。房主和客機都請用 HellForge 0.5.x。目前版本 `0.3.0-test24`。
 
 只有房主需要安裝，客機不用。房主匯入 `dist/host-ops-test-<版本>.zip`，並啟用 `local.host-ops-test`。直接用原本的戰況就可以，不需要開啟全星球預設。
 

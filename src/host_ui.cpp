@@ -863,7 +863,7 @@ void draw_sync_code(Editor &ui, Status &status, bool valid_selection)
     }
     ImGui::EndDisabled();
     ImGui::TextDisabled("%s", local("朋友貼上後，他的遊戲會套用同樣的星球、地形、任務組、任務 1–3 和詞條；加入房間前後都可以。撤回請按「撤回開放」。"
-                                    "「取代原詞條」「強制陣營」也會帶過去，但開了這兩項的同步碼，test23 以前的版本讀不了；鎖定不會帶過去，朋友要自己按。",
+                                    "「取代原詞條」「強制陣營」也會帶過去，但開了這兩項的同步碼，test23 和更早的版本讀不了；鎖定不會帶過去，朋友要自己按。",
                                     "After pasting, a friend's game applies the same planet, terrain, template, missions 1-3 and "
                                     "effects, before or after joining. Use Withdraw to stop. Replace effects and Force faction "
                                     "travel too, but such a code can't be read by test23 or older; locking doesn't travel."));
