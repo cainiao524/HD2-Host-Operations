@@ -58,8 +58,8 @@ typedef struct World {
 typedef struct Change {
     uintptr_t address;
     size_t size;
-    unsigned char before[sizeof(((World *)0)->effects)];
-    unsigned char after[sizeof(((World *)0)->effects)];
+    unsigned char before[sizeof(PlanetEffects)];
+    unsigned char after[sizeof(PlanetEffects)];
 } Change;
 
 typedef struct Overlay {
@@ -175,8 +175,53 @@ static bool read_world(uintptr_t base, uint32_t planet, World *world)
            read_bytes(row + WorldEffects, world->effects, sizeof world->effects);
 }
 
+/* Only the game thread reads the board. The renderer requests one planet and takes a copy. */
+static SRWLOCK effect_lock = SRWLOCK_INIT;
+static volatile LONG wanted_planet = -1, withdraw_revision;
+static uint32_t published_planet = UINT32_MAX;
+static PlanetEffects published_effects;
+
+uint32_t host_withdraw_revision(void)
+{
+    return (uint32_t)InterlockedCompareExchange(&withdraw_revision, 0, 0);
+}
+
+bool host_effect_baseline(uint32_t planet, PlanetEffects *out)
+{
+    InterlockedExchange(&wanted_planet, (LONG)planet);
+    AcquireSRWLockShared(&effect_lock);
+    bool ready = planet < CampaignLimit && published_planet == planet;
+    if (ready) *out = published_effects;
+    ReleaseSRWLockShared(&effect_lock);
+    return ready;
+}
+
+static void publish_effect_baseline(uintptr_t board, uint32_t count)
+{
+    uint32_t planet = (uint32_t)InterlockedCompareExchange(&wanted_planet, 0, 0);
+    PlanetEffects base = {0};
+    uint32_t hash;
+    if (board && planet < count && read_bytes(definition_hash_address(board, planet), &hash, sizeof hash) && hash) {
+        uintptr_t address = board + WorldStride * planet + WorldEffects;
+        if (!read_bytes(address, &base, sizeof base) || base.count > HOST_OPERATIONS_MAX_EFFECTS) planet = UINT32_MAX;
+        else if (active_board == board) {
+            for (size_t i = 0; i < active_changes.count; ++i) {
+                const Change *change = &active_changes.changes[i];
+                if (change->address == address && change->size == sizeof base &&
+                    !memcmp(&base, change->after, sizeof base)) memcpy(&base, change->before, sizeof base);
+            }
+        }
+    } else planet = UINT32_MAX;
+    AcquireSRWLockExclusive(&effect_lock);
+    published_planet = planet;
+    published_effects = base;
+    ReleaseSRWLockExclusive(&effect_lock);
+}
+
 static bool snapshot_has_effects(const OperationPreset *preset, const World *world)
 {
+    for (uint32_t i = 0; i < preset->removed_count; ++i)
+        if (effect_position(world->effects, world->effect_count, preset->removed[i]) < world->effect_count) return false;
     if ((preset->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) && world->effect_count != preset->effect_count)
         return false;
     for (uint32_t i = 0; i < preset->effect_count; ++i)
@@ -189,21 +234,12 @@ static const wchar_t *merge_effects(World *world, const OperationPreset *preset)
 {
     if (preset->effect_count > HOST_OPERATIONS_MAX_EFFECTS)
         return tr(T_OP_MAX_EFFECTS);
-    const bool replace = (preset->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) != 0;
-    if (!preset->effect_count && !replace)
-        return NULL;
-
-    /* Keep the world's original order and any IDs outside the menu catalog; "replace" drops the planet's own. */
-    uint32_t count = 0;
-    if (!replace)
-        for (uint32_t i = 0; i < world->effect_count; ++i)
-            append_effect_id(world->effects, &count, world->effects[i]);
-    for (uint32_t i = 0; i < preset->effect_count; ++i) {
-        const uint32_t id = preset->effects[i]; /* any ID: the catalogue only names some of them */
-        if (!append_effect_id(world->effects, &count, id))
-            return tr(T_OP_TOO_MANY);
-    }
-    world->effect_count = count;
+    PlanetEffects base, result;
+    base.count = world->effect_count;
+    memcpy(base.ids, world->effects, sizeof base.ids);
+    if (!resolve_effects(preset, &base, &result)) return tr(T_OP_TOO_MANY);
+    memcpy(world->effects, result.ids, sizeof result.ids);
+    world->effect_count = result.count;
     return NULL;
 }
 
@@ -281,11 +317,12 @@ static const wchar_t *stage_world(uintptr_t board, const OperationPreset *p, Wor
         !stage_change(overlay, world_row + WorldEnabled, &enabled, sizeof enabled) ||
         !stage_change(overlay, world_row + WorldFaction, &p->faction, sizeof p->faction))
         return tr(T_OP_INVALID);
-    if ((p->effect_count || (p->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS)) &&
-        ((world->effect_count &&
-          !stage_change(overlay, world_row + WorldEffects, world->effects, world->effect_count * sizeof world->effects[0])) ||
-         !stage_change(overlay, world_row + WorldEffectCount, &world->effect_count, sizeof world->effect_count)))
-        return tr(T_OP_INVALID);
+    if (p->effect_count || p->removed_count || (p->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS)) {
+        PlanetEffects result;
+        memcpy(result.ids, world->effects, sizeof result.ids);
+        result.count = world->effect_count;
+        if (!stage_change(overlay, world_row + WorldEffects, &result, sizeof result)) return tr(T_OP_INVALID);
+    }
     return NULL;
 }
 
@@ -649,8 +686,8 @@ static const wchar_t *arm(uintptr_t board, const OperationPreset *preset, bool s
                 snprintf(logged + strlen(logged), sizeof logged - strlen(logged), "%s%u", i ? "," : "", stopping[i]);
             }
             swprintf(warning, ARRAYSIZE(warning),
-                     loc(L" 注意：%ls 會讓星球不出任務（星球原有的可勾「取代原詞條」拿掉）。",
-                         L" Note: %ls stop the planet from offering missions (tick Replace the planet's effects to drop its own)."),
+                     loc(L" 注意：%ls 會讓星球不出任務（取消勾選可移除）。",
+                         L" Note: %ls stop the planet from offering missions (uncheck the effect to remove it)."),
                      ids);
             wcsncat(message, warning, ARRAYSIZE(message) - wcslen(message) - 1);
             api->log(self, "Entry planet %u has mission-stopping effect(s): %s", target->index, logged);
@@ -869,6 +906,7 @@ static void on_tick(HfMod *mod, float dt, void *user)
     const bool joiner = session.role == HF_SESSION_JOINER;
     /* Joiners use the menu too: a friend pastes the host's sync code and this game applies the same changes. */
     const bool editable = hook_ready && board_ready && !restore_failed;
+    publish_effect_baseline(editable ? board : 0, definitions);
     if (could_edit != editable) menu_set_enabled(editable);
     could_edit = editable;
     if (last_role != session.role) {
@@ -963,6 +1001,7 @@ static void on_tick(HfMod *mod, float dt, void *user)
             after_operation.pending = false;
             restore_active_world(board);
             if (!joiner) refresh(board);
+            InterlockedIncrement(&withdraw_revision);
             menu_report(menu_clear_saved() ? tr(T_OP_WITHDRAWN) : tr(T_OP_WITHDRAWN_SAVE_FAILED));
         } else {
             OperationPreset next = queued_preset;
@@ -1012,7 +1051,7 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf, HfMod *mod)
         strcmp(hf->build_id(), "25480438")) return 1;
     api = hf;
     self = mod;
-    api->log(self, "Press F11 on the ship for host operations (test24: in-game planet and operation editor)");
+    api->log(self, "Press F11 on the ship for host operations (test25: in-game planet and operation editor)");
     if (hf->on(mod, HF_EVENT_SESSION_END, session_end, NULL)) return 1;
     if (!overlay_start(hf, mod)) return 1;
     return hf->on_game_thread(mod, on_tick, NULL) ? 0 : 1;

@@ -64,7 +64,17 @@ typedef struct OperationPreset {
     uint32_t missions[HOST_OPERATIONS_MISSION_SLOTS];
     /* HOST_OPERATIONS_FLAG_* */
     uint32_t flags;
+    uint32_t removed_count;
+    uint32_t removed[HOST_OPERATIONS_MAX_EFFECTS];
 } OperationPreset;
+
+typedef struct PlanetEffects {
+    uint32_t ids[HOST_OPERATIONS_MAX_EFFECTS];
+    uint32_t count;
+} PlanetEffects;
+
+bool host_effect_baseline(uint32_t planet, PlanetEffects *out);
+uint32_t host_withdraw_revision(void);
 
 typedef enum MenuCommand {
     MENU_OPEN_TEMPORARILY,

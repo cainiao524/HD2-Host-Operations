@@ -348,6 +348,9 @@ struct ListFilter {
 
 struct Editor {
     OperationPreset draft{};
+    PlanetEffects baseline{}, effective{};
+    bool effects_ready = false;
+    uint32_t withdrawal = host_withdraw_revision();
     Catalogue catalog;
     ListFilter planets, terrains, tasks;
     char mission_search[128]{};
@@ -471,22 +474,30 @@ bool choice_list(ListKind kind, ListFilter &filter, const std::vector<Choice> &r
     return picked;
 }
 
-bool has_effect(const OperationPreset &p, uint32_t id)
+bool has_effect(const PlanetEffects &effects, uint32_t id)
 {
-    return effect_position(p.effects, p.effect_count, id) < p.effect_count;
+    return effect_position(effects.ids, effects.count, id) < effects.count;
 }
 
-// Apply a whole group to a copy so a full list cannot be left with half a variant added.
-bool toggle_effect(OperationPreset &p, const uint32_t ids[3], bool remove)
+void erase_id(uint32_t *ids, uint32_t &count, uint32_t id)
 {
-    OperationPreset next = p;
+    count = static_cast<uint32_t>(std::remove(ids, ids + count, id) - ids);
+}
+
+bool toggle_effect(Editor &ui, const uint32_t ids[3], bool remove)
+{
+    OperationPreset next = ui.draft;
     for (size_t i = 0; i < 3 && ids[i]; ++i) {
-        if (remove) {
-            auto end = std::remove(next.effects, next.effects + next.effect_count, ids[i]);
-            next.effect_count = static_cast<uint32_t>(end - next.effects);
-        } else if (!append_effect_id(next.effects, &next.effect_count, ids[i])) return false;
+        uint32_t id = ids[i];
+        if (has_effect(ui.effective, id) == !remove) continue;
+        erase_id(next.effects, next.effect_count, id);
+        erase_id(next.removed, next.removed_count, id);
+        bool inherited = !(next.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) && has_effect(ui.baseline, id);
+        if (remove && inherited && !append_effect_id(next.removed, &next.removed_count, id)) return false;
+        if (!remove && !inherited && !append_effect_id(next.effects, &next.effect_count, id)) return false;
     }
-    p = next;
+    if (!resolve_effects(&next, &ui.baseline, &ui.effective)) return false;
+    ui.draft = next;
     return true;
 }
 
@@ -494,7 +505,7 @@ void effect_checkbox(Editor &ui, const uint32_t ids[3], const std::string &label
 {
     unsigned selected = 0, count = 0;
     while (count < 3 && ids[count]) {
-        selected += has_effect(ui.draft, ids[count]);
+        selected += has_effect(ui.effective, ids[count]);
         ++count;
     }
     const bool full = selected == count;
@@ -504,7 +515,7 @@ void effect_checkbox(Editor &ui, const uint32_t ids[3], const std::string &label
         widget = "(" + std::to_string(selected) + "/" + std::to_string(count) + ") ";
     widget += label + "###toggle";
     if (ImGui::Checkbox(widget.c_str(), &checked)) {
-        if (!toggle_effect(ui.draft, ids, full)) ui.report(T_EFFECT_TOO_MANY);
+        if (!toggle_effect(ui, ids, full)) ui.report(T_EFFECT_TOO_MANY);
         else ui.feedback = T_COUNT;
     }
 }
@@ -527,14 +538,14 @@ void draw_effects(Editor &ui)
         }
         ImGui::EndCombo();
     }
-    bool replace = (ui.draft.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) != 0;
-    if (ImGui::Checkbox(local("取代原詞條（拿掉星球原有的詞條，只用所選的；仍最多 32 個）",
-                              "Replace the planet's effects (drop its own, keep only these; still 32 at most)"), &replace))
-        ui.draft.flags = replace ? ui.draft.flags | HOST_OPERATIONS_FLAG_REPLACE_EFFECTS : ui.draft.flags & ~HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+    if (!ui.effects_ready) {
+        ImGui::TextWrapped("%s", local("等待戰況中的星球詞條。", "Waiting for this planet's war data."));
+        return;
+    }
     {
         std::string stopping;
-        for (uint32_t i = 0; i < ui.draft.effect_count; ++i)
-            if (effect_stops_missions(ui.draft.effects[i])) stopping += (stopping.empty() ? "#" : ", #") + std::to_string(ui.draft.effects[i]);
+        for (uint32_t i = 0; i < ui.effective.count; ++i)
+            if (effect_stops_missions(ui.effective.ids[i])) stopping += (stopping.empty() ? "#" : ", #") + std::to_string(ui.effective.ids[i]);
         if (!stopping.empty()) {
             ImGui::PushStyleColor(ImGuiCol_Text, amber);
             ImGui::TextWrapped("%s%s", local("注意：所選詞條裡有會讓星球不出任務的 ID：", "Note: these selected IDs stop the planet from offering missions: "),
@@ -554,7 +565,7 @@ void draw_effects(Editor &ui)
             if (ui.category >= 0 && ui.category != row.category) continue;
             if (ui.category == Groups && !row.group) continue;
             if (ui.category == Known && !row.known) continue;
-            if (ui.category == Selected && (row.group || !has_effect(ui.draft, row.ids[0]))) continue;
+            if (ui.category == Selected && (row.group || !has_effect(ui.effective, row.ids[0]))) continue;
             if (q.numeric ? !q.id || std::find(row.ids, row.ids + 3, q.id) == row.ids + 3 :
                             row.key.find(q.key) == std::string::npos) continue;
             visible.push_back(&row);
@@ -572,7 +583,7 @@ void draw_effects(Editor &ui)
         bool any = !visible.empty();
         if (ui.category == All || ui.category == Selected) {
             // Snapshot IDs before drawing. Removing one checkbox must not skip or relabel its neighbour.
-            const OperationPreset selected = ui.draft;
+            const PlanetEffects selected = ui.effective;
             auto custom_row = [&](uint32_t id) {
                 const uint32_t ids[3] = {id, 0, 0};
                 const std::string label = std::string(t(T_EFFECT_CUSTOM_NAME)) + "  #" + std::to_string(id);
@@ -582,8 +593,8 @@ void draw_effects(Editor &ui)
                 ImGui::PopID();
                 any = true;
             };
-            for (uint32_t i = 0; i < selected.effect_count; ++i)
-                if (!known_effect_id(selected.effects[i])) custom_row(selected.effects[i]);
+            for (uint32_t i = 0; i < selected.count; ++i)
+                if (!known_effect_id(selected.ids[i])) custom_row(selected.ids[i]);
             if (ui.category == All && q.numeric && q.id && !known_effect_id(q.id) && !has_effect(selected, q.id))
                 custom_row(q.id);
         }
@@ -770,12 +781,13 @@ void draw_summary(const Editor &ui)
     if (p.flags & (HOST_OPERATIONS_FLAG_REPLACE_EFFECTS | HOST_OPERATIONS_FLAG_FORCE_FACTION))
         ImGui::TextWrapped("%s%s", (p.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) ? local("取代原詞條  ", "Replace effects  ") : "",
                            (p.flags & HOST_OPERATIONS_FLAG_FORCE_FACTION) ? local("強制陣營", "Forced faction") : "");
-    ImGui::Text(t(T_EFFECT_COUNT), static_cast<unsigned>(p.effect_count), static_cast<unsigned>(HOST_OPERATIONS_MAX_EFFECTS));
-    if (p.effect_count) {
+    if (!ui.effects_ready) return;
+    ImGui::Text(t(T_EFFECT_COUNT), static_cast<unsigned>(ui.effective.count), static_cast<unsigned>(HOST_OPERATIONS_MAX_EFFECTS));
+    if (ui.effective.count) {
         std::string ids;
-        for (uint32_t i = 0; i < std::min(4u, p.effect_count); ++i)
-            ids += (i ? ", #" : "#") + std::to_string(p.effects[i]);
-        if (p.effect_count > 4) ids += "  (+" + std::to_string(p.effect_count - 4) + ")";
+        for (uint32_t i = 0; i < std::min(4u, ui.effective.count); ++i)
+            ids += (i ? ", #" : "#") + std::to_string(ui.effective.ids[i]);
+        if (ui.effective.count > 4) ids += "  (+" + std::to_string(ui.effective.count - 4) + ")";
         ImGui::SameLine();
         ImGui::TextWrapped("%s", ids.c_str());
     }
@@ -832,8 +844,28 @@ void draw_sync_code(Editor &ui, Status &status, bool valid_selection)
 {
     ImGui::SeparatorText(local("同步碼（給也裝了本模組的朋友）", "Sync code (for friends with this mod)"));
     ImGui::BeginDisabled(!valid_selection);
+    if (ui.effects_ready && ImGui::TreeNode(local("預設套用方式", "Preset application mode"))) {
+        bool fixed = (ui.draft.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS) != 0;
+        if (ImGui::Checkbox(local("整組套用目前詞條", "Apply current effects as a fixed list"), &fixed)) {
+            ui.draft.effect_count = ui.draft.removed_count = 0;
+            if (fixed) {
+                ui.draft.flags |= HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+                ui.draft.effect_count = ui.effective.count;
+                memcpy(ui.draft.effects, ui.effective.ids, sizeof ui.draft.effects);
+            } else {
+                ui.draft.flags &= ~HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+                for (uint32_t i = 0; i < ui.baseline.count; ++i)
+                    if (!has_effect(ui.effective, ui.baseline.ids[i]))
+                        append_effect_id(ui.draft.removed, &ui.draft.removed_count, ui.baseline.ids[i]);
+                for (uint32_t i = 0; i < ui.effective.count; ++i)
+                    if (!has_effect(ui.baseline, ui.effective.ids[i]))
+                        append_effect_id(ui.draft.effects, &ui.draft.effect_count, ui.effective.ids[i]);
+            }
+        }
+        ImGui::TreePop();
+    }
     if (ImGui::Button(local("複製同步碼", "Copy sync code"))) {
-        char code[256];
+        char code[512];
         if (menu_preset_code(&ui.draft, code, sizeof code)) {
             ImGui::SetClipboardText(code);
             ui.code_message = std::string(local("已複製：", "Copied: ")) + code;
@@ -863,10 +895,10 @@ void draw_sync_code(Editor &ui, Status &status, bool valid_selection)
     }
     ImGui::EndDisabled();
     ImGui::TextDisabled("%s", local("朋友貼上後，他的遊戲會套用同樣的星球、地形、任務組、任務 1–3 和詞條；加入房間前後都可以。撤回請按「撤回開放」。"
-                                    "「取代原詞條」「強制陣營」也會帶過去，但開了這兩項的同步碼，test23 和更早的版本讀不了；鎖定不會帶過去，朋友要自己按。",
+                                    "包含排除詞條的同步碼需要 test25。鎖定要由朋友自行開啟。",
                                     "After pasting, a friend's game applies the same planet, terrain, template, missions 1-3 and "
-                                    "effects, before or after joining. Use Withdraw to stop. Replace effects and Force faction "
-                                    "travel too, but such a code can't be read by test23 or older; locking doesn't travel."));
+                                    "effects, before or after joining. Use Withdraw to stop. Codes with removed effects "
+                                    "require test25. Enable locking separately."));
     if (!ui.code_message.empty() && ImGui::GetTime() < ui.code_message_until)
         ImGui::TextWrapped("%s", ui.code_message.c_str());
 }
@@ -889,6 +921,14 @@ void draw_contents(Editor &ui)
             }
         ImGui::EndCombo();
     }
+    uint32_t withdrawal = host_withdraw_revision();
+    if (withdrawal != ui.withdrawal) {
+        ui.withdrawal = withdrawal;
+        ui.draft.effect_count = ui.draft.removed_count = 0;
+        ui.draft.flags &= ~HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+    }
+    ui.effects_ready = host_effect_baseline(ui.draft.planet, &ui.baseline) &&
+                       resolve_effects(&ui.draft, &ui.baseline, &ui.effective);
     ui.catalog.refresh();
     Status status;
     status.read();
@@ -899,7 +939,21 @@ void draw_contents(Editor &ui)
         const std::string operation = std::string(t(T_ACTION_TITLE)) + "###operation";
         const std::string effects = std::string(t(T_EFFECT_TITLE)) + "###effects";
         if (ImGui::BeginTabItem(planet.c_str())) {
+            uint32_t previous = ui.draft.planet;
             choice_list(ListKind::Planet, ui.planets, ui.catalog.planet, ui.draft.planet);
+            if (previous != ui.draft.planet) {
+                ui.draft.effect_count = ui.draft.removed_count = 0;
+                ui.draft.flags &= ~HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+                OperationPreset saved{};
+                if (menu_load_saved(&saved) && saved.planet == ui.draft.planet) {
+                    ui.draft.effect_count = saved.effect_count;
+                    ui.draft.removed_count = saved.removed_count;
+                    memcpy(ui.draft.effects, saved.effects, sizeof saved.effects);
+                    memcpy(ui.draft.removed, saved.removed, sizeof saved.removed);
+                    ui.draft.flags |= saved.flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS;
+                }
+                ui.effects_ready = false;
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(terrain.c_str())) {

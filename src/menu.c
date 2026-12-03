@@ -126,6 +126,13 @@ static bool valid_preset(const OperationPreset *preset)
         (preset->template_index != HOST_OPERATIONS_NO_TEMPLATE && preset->template_index >= HOST_OPERATIONS_TEMPLATES))
         return false;
 
+    if (preset->removed_count > HOST_OPERATIONS_MAX_EFFECTS ||
+        (preset->removed_count && (preset->flags & HOST_OPERATIONS_FLAG_REPLACE_EFFECTS))) return false;
+    for (uint32_t i = 0; i < preset->removed_count; ++i) {
+        uint32_t id = preset->removed[i];
+        if (!id || effect_position(preset->removed, i, id) < i ||
+            effect_position(preset->effects, preset->effect_count, id) < preset->effect_count) return false;
+    }
     for (uint32_t i = 0; i < HOST_OPERATIONS_MISSION_SLOTS; ++i) {
         if (!preset->missions[i]) continue;
         bool known = false;
@@ -186,7 +193,7 @@ static bool uint32_value(const wchar_t *text, uint32_t *out)
 
 /* Single versioned record. Main validates native support before saving or applying it. */
 static SRWLOCK preset_io_lock = SRWLOCK_INIT;
-enum { PRESET_FILE_LIMIT = 1024 };
+enum { PRESET_FILE_LIMIT = 2048 };
 
 static bool ensure_directory(const wchar_t *path)
 {
@@ -223,17 +230,17 @@ static bool preset_path(wchar_t path[MAX_PATH], wchar_t *temporary)
     return true;
 }
 
-static bool parse_effects(const wchar_t *text, OperationPreset *preset)
+static bool parse_effects(const wchar_t *text, uint32_t *ids, uint32_t *count)
 {
     if (!*skip_space(text))
         return true;
     do {
-        if (preset->effect_count == HOST_OPERATIONS_MAX_EFFECTS)
+        if ((*count) == HOST_OPERATIONS_MAX_EFFECTS)
             return false;
-        text = parse_uint32(text, &preset->effects[preset->effect_count]);
+        text = parse_uint32(text, &ids[(*count)]);
         if (!text)
             return false;
-        ++preset->effect_count;
+        ++(*count);
         if (!*text)
             return true;
     } while (*text++ == L',');
@@ -273,7 +280,7 @@ static bool parse_preset(wchar_t *text, OperationPreset *out)
         /* optional (test15) */
         {L"mission1", &preset.missions[0]}, {L"mission2", &preset.missions[1]}, {L"mission3", &preset.missions[2]},
         /* optional (version 4) */
-        {L"locked", &locked}, {L"replace_effects", &replace_effects}, {L"force_faction", &force_faction},
+        {L"locked", &locked}, {L"replace_effects", &replace_effects}, {L"force_faction", &force_faction}, {L"removed", NULL},
     };
     const unsigned base_fields = (1u << 8) - 1;
     unsigned seen = 0;
@@ -315,7 +322,8 @@ static bool parse_preset(wchar_t *text, OperationPreset *out)
         if (fields[i].value) {
             if (!uint32_value(equal + 1, fields[i].value))
                 return false;
-        } else if (!parse_effects(equal + 1, &preset)) {
+        } else if (!parse_effects(equal + 1, i == 16 ? preset.removed : preset.effects,
+                                  i == 16 ? &preset.removed_count : &preset.effect_count)) {
             return false;
         }
     }
@@ -324,13 +332,13 @@ static bool parse_preset(wchar_t *text, OperationPreset *out)
     preset.operation_template = 0;
     preset.difficulty = 0;
     preset.seed = 0;
-    const unsigned optional = 7u << 10 | 7u << 13;
+    const unsigned optional = 7u << 10 | 7u << 13 | 1u << 16;
     const unsigned required = version >= 3 ? ((1u << ARRAYSIZE(fields)) - 1) & ~optional : base_fields;
     if (locked > 1 || replace_effects > 1 || force_faction > 1 || (version < 4 && (seen & 7u << 13)))
         return false;
     preset.flags = (locked ? HOST_OPERATIONS_FLAG_LOCKED : 0) | (replace_effects ? HOST_OPERATIONS_FLAG_REPLACE_EFFECTS : 0) |
                    (force_faction ? HOST_OPERATIONS_FLAG_FORCE_FACTION : 0);
-    if ((seen & ~optional) != required || version < 1 || version > 4 ||
+    if ((seen & ~optional) != required || version < 1 || version > 5 || (version < 5 && (seen & (1u << 16))) ||
         (version == 1 && !expand_legacy_groups(&preset)) || !valid_preset(&preset))
         return false;
     *out = preset;
@@ -393,7 +401,7 @@ static bool write_preset(const OperationPreset *preset)
 {
     char bytes[PRESET_FILE_LIMIT];
     int length = snprintf(bytes, sizeof bytes,
-        "[HostOperations]\r\nversion=4\r\nplanet=%" PRIu32 "\r\nregion=%" PRIu32
+        "[HostOperations]\r\nversion=5\r\nplanet=%" PRIu32 "\r\nregion=%" PRIu32
         "\r\ndifficulty=%" PRIu32 "\r\noperation_template=%" PRIu32 "\r\nbiome=%" PRIu32
         "\r\nfaction=%" PRIu32 "\r\ntemplate_index=%" PRIu32 "\r\nseed=%" PRIu32
         "\r\nmission1=%" PRIu32 "\r\nmission2=%" PRIu32 "\r\nmission3=%" PRIu32
@@ -411,6 +419,15 @@ static bool write_preset(const OperationPreset *preset)
         if (written < 0 || (size_t)written >= available)
             return false;
         length += written;
+    }
+    if (preset->removed_count) {
+        for (uint32_t i = 0; i < preset->removed_count; ++i) {
+            size_t available = sizeof bytes - (size_t)length;
+            int written = snprintf(bytes + length, available, "%s%" PRIu32,
+                                   i ? "," : "\r\nremoved=", preset->removed[i]);
+            if (written < 0 || (size_t)written >= available) return false;
+            length += written;
+        }
     }
     if ((size_t)length + 2 >= sizeof bytes)
         return false;
@@ -437,8 +454,8 @@ static bool write_preset(const OperationPreset *preset)
 /* Sync code layout (little endian): version 1, planet u16, biome u32, faction u8, template u8 (0xFF: the game's own),
  * missions 3 x u32, effect count u8, effects u32 each, then CRC-16/CCITT of all of that. Version 2 (only when a
  * shared flag is on, so other codes stay readable by older builds) adds a flags u8 before the CRC. */
-enum { CODE_VERSION = 1, CODE_VERSION_FLAGS = 2,
-       CODE_BYTES = 1 + 2 + 4 + 1 + 1 + 4 * HOST_OPERATIONS_MISSION_SLOTS + 1 + 4 * HOST_OPERATIONS_MAX_EFFECTS + 1 + 2 };
+enum { CODE_VERSION = 1, CODE_VERSION_FLAGS = 2, CODE_VERSION_REMOVED = 3,
+       CODE_BYTES = 1 + 2 + 4 + 1 + 1 + 4 * HOST_OPERATIONS_MISSION_SLOTS + 1 + 8 * HOST_OPERATIONS_MAX_EFFECTS + 2 + 2 };
 static const char code_digits[] = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 static const char code_prefix[] = "HF1-";
 
@@ -469,7 +486,7 @@ bool menu_preset_code(const OperationPreset *preset, char *out, size_t capacity)
     unsigned char bytes[CODE_BYTES];
     size_t n = 0;
     const uint32_t shared = preset->flags & HOST_OPERATIONS_FLAGS_SHARED;
-    bytes[n++] = shared ? CODE_VERSION_FLAGS : CODE_VERSION;
+    bytes[n++] = preset->removed_count ? CODE_VERSION_REMOVED : shared ? CODE_VERSION_FLAGS : CODE_VERSION;
     bytes[n++] = (unsigned char)preset->planet;
     bytes[n++] = (unsigned char)(preset->planet >> 8);
     put_u32(bytes + n, preset->biome); n += 4;
@@ -478,7 +495,11 @@ bool menu_preset_code(const OperationPreset *preset, char *out, size_t capacity)
     for (uint32_t i = 0; i < HOST_OPERATIONS_MISSION_SLOTS; ++i) { put_u32(bytes + n, preset->missions[i]); n += 4; }
     bytes[n++] = (unsigned char)preset->effect_count;
     for (uint32_t i = 0; i < preset->effect_count; ++i) { put_u32(bytes + n, preset->effects[i]); n += 4; }
-    if (shared) bytes[n++] = (unsigned char)shared;
+    if (preset->removed_count) {
+        bytes[n++] = (unsigned char)preset->removed_count;
+        for (uint32_t i = 0; i < preset->removed_count; ++i) { put_u32(bytes + n, preset->removed[i]); n += 4; }
+    }
+    if (shared || preset->removed_count) bytes[n++] = (unsigned char)shared;
     const uint16_t crc = code_crc(bytes, n);
     bytes[n++] = (unsigned char)crc;
     bytes[n++] = (unsigned char)(crc >> 8);
@@ -530,11 +551,18 @@ bool menu_parse_code(const char *text, OperationPreset *out)
         }
     }
     const size_t fixed = 1 + 2 + 4 + 1 + 1 + 4 * HOST_OPERATIONS_MISSION_SLOTS + 1;
-    if (n < fixed + 2 || (bytes[0] != CODE_VERSION && bytes[0] != CODE_VERSION_FLAGS)) return false;
-    const size_t extra = bytes[0] == CODE_VERSION_FLAGS ? 1 : 0;
+    if (n < fixed + 2 || (bytes[0] != CODE_VERSION && bytes[0] != CODE_VERSION_FLAGS && bytes[0] != CODE_VERSION_REMOVED)) return false;
+    const size_t extra = bytes[0] >= CODE_VERSION_FLAGS ? 1 : 0;
     const uint32_t effects = bytes[fixed - 1];
     if (effects > HOST_OPERATIONS_MAX_EFFECTS || n < fixed + 4 * effects + extra + 2) return false;
-    const size_t body = fixed + 4 * effects + extra;
+    size_t body = fixed + 4 * effects + extra;
+    uint32_t removed = 0;
+    if (bytes[0] == CODE_VERSION_REMOVED) {
+        removed = bytes[fixed + 4 * effects];
+        if (!removed || removed > HOST_OPERATIONS_MAX_EFFECTS) return false;
+        body += 1 + 4 * removed;
+    }
+    if (n != body + 2) return false;
     if (code_crc(bytes, body) != (uint16_t)(bytes[body] | bytes[body + 1] << 8)) return false;
     OperationPreset preset = {0};
     size_t at = 1;
@@ -547,9 +575,13 @@ bool menu_parse_code(const char *text, OperationPreset *out)
     for (uint32_t i = 0; i < HOST_OPERATIONS_MISSION_SLOTS; ++i) { preset.missions[i] = get_u32(bytes + at); at += 4; }
     preset.effect_count = bytes[at++];
     for (uint32_t i = 0; i < preset.effect_count; ++i) { preset.effects[i] = get_u32(bytes + at); at += 4; }
+    if (removed) {
+        preset.removed_count = bytes[at++];
+        for (uint32_t i = 0; i < removed; ++i) { preset.removed[i] = get_u32(bytes + at); at += 4; }
+    }
     if (extra) {
         preset.flags = bytes[at++];
-        if (!preset.flags || (preset.flags & ~HOST_OPERATIONS_FLAGS_SHARED)) return false;
+        if ((!preset.flags && !removed) || (preset.flags & ~HOST_OPERATIONS_FLAGS_SHARED)) return false;
     }
     if (!valid_preset(&preset)) return false;
     *out = preset;
