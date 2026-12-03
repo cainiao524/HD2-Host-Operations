@@ -423,7 +423,7 @@
   "planet_effects": [
     [
       1,
-      "未解效果 #1",
+      "未确认效果 #1",
       "未解效果",
       [
         "Unresolved effect #1"
@@ -455,7 +455,7 @@
     ],
     [
       13,
-      "未解效果 #13",
+      "未确认效果 #13",
       "未解效果",
       [
         "Unresolved effect #13"
@@ -590,7 +590,9 @@
       "减少 弹药拾取(-1 弹匣 & -10 发子弹)",
       "弹药与补给",
       [
-        "LESS BATTLEFIELD AMMO"
+        "LESS BATTLEFIELD AMMO",
+        "減少戰場彈藥",
+        "战场弹药减少"
       ]
     ],
     [
@@ -603,7 +605,7 @@
     ],
     [
       1126,
-      "未解效果 #1126",
+      "未确认效果 #1126",
       "未解效果",
       [
         "Unresolved effect #1126"
@@ -637,7 +639,9 @@
         "ARSENAL AUGMENTATION: SH-32 SHIELD GENERATOR PACK",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1129",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道激光炮"
+        "stratagem:轨道激光炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -648,12 +652,14 @@
         "ARSENAL AUGMENTATION: A/ARC-3 TESLA TOWER",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1130",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MG-206 重机枪"
+        "stratagem:MG-206 重机枪",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1131,
-      "未解效果 #1131",
+      "指向未识别战备 0xE5545B40（作用未确认）",
       "未解效果",
       [
         "Unresolved effect #1131"
@@ -661,7 +667,7 @@
     ],
     [
       1132,
-      "未解效果 #1132",
+      "指向 A/M-23 电磁冲击波迫击哨戒炮（作用未确认）",
       "未解效果",
       [
         "Unresolved effect #1132"
@@ -696,7 +702,7 @@
     ],
     [
       1136,
-      "未解效果 #1136",
+      "未确认效果 #1136",
       "作战增减益",
       [
         "Unresolved effect #1136"
@@ -710,7 +716,9 @@
         "ARSENAL AUGMENTATION: RS-422 RAILGUN",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1137",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:RS-422 轨道炮"
+        "stratagem:RS-422 轨道炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -741,7 +749,7 @@
     ],
     [
       1141,
-      "未解效果 #1141",
+      "未确认效果 #1141",
       "作战增减益",
       [
         "Unresolved effect #1141"
@@ -755,7 +763,9 @@
         "ARSENAL AUGMENTATION: EAGLE 500KG BOMB",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1142",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰500千克炸弹"
+        "stratagem:飞鹰500千克炸弹",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -766,7 +776,9 @@
         "ARSENAL AUGMENTATION: MG-43 MACHINE GUN",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1143",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MG-43 机枪"
+        "stratagem:MG-43 机枪",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -785,7 +797,9 @@
         "ARSENAL AUGMENTATION: ORBITAL LASER",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1145",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道激光炮"
+        "stratagem:轨道激光炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -796,7 +810,9 @@
         "ARSENAL AUGMENTATION: ORBITAL EMS STRIKE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1147",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道电磁冲击波攻击"
+        "stratagem:轨道电磁冲击波攻击",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -817,7 +833,9 @@
         "ARSENAL AUGMENTATION: LIFT-850 JUMP PACK",
         "Temporary stratagem: EQUIPMENT TESTING #1149",
         "EQUIPMENT TESTING",
-        "stratagem:LIFT-850 喷气背包"
+        "stratagem:LIFT-850 喷气背包",
+        "裝備測試",
+        "装备试验"
       ]
     ],
     [
@@ -831,7 +849,9 @@
         "stratagem:B-1 补给背包",
         "补给包",
         "B-1 补给背包",
-        "补给背包"
+        "补给背包",
+        "裝備測試",
+        "装备试验"
       ]
     ],
     [
@@ -842,7 +862,9 @@
         "ARSENAL AUGMENTATION: APW-1 ANTI-MATERIEL RIFLE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1152",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:APW-1 反器材步枪"
+        "stratagem:APW-1 反器材步枪",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -853,7 +875,9 @@
         "ARSENAL AUGMENTATION: RS-422 RAILGUN",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1153",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:RS-422 轨道炮"
+        "stratagem:RS-422 轨道炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -864,7 +888,9 @@
         "ARSENAL AUGMENTATION: ORBITAL RAILCANNON STRIKE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1154",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道炮攻击"
+        "stratagem:轨道炮攻击",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -875,7 +901,9 @@
         "ARSENAL AUGMENTATION: AC-8 AUTOCANNON",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1155",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:AC-8 机炮"
+        "stratagem:AC-8 机炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -886,7 +914,9 @@
         "ARSENAL AUGMENTATION: EAGLE 110MM ROCKET PODS",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1156",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰110毫米火箭巢"
+        "stratagem:飞鹰110毫米火箭巢",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -905,7 +935,9 @@
         "ARSENAL AUGMENTATION: ORBITAL EMS STRIKE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1160",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道电磁冲击波攻击"
+        "stratagem:轨道电磁冲击波攻击",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -916,7 +948,9 @@
         "ARSENAL AUGMENTATION: EAGLE NAPALM AIRSTRIKE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1161",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰凝固汽油弹空袭"
+        "stratagem:飞鹰凝固汽油弹空袭",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -927,7 +961,9 @@
         "ARSENAL AUGMENTATION: EXO-45 PATRIOT EXOSUIT",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1162",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:EXO-45 爱国者外骨骼装甲"
+        "stratagem:EXO-45 爱国者外骨骼装甲",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -938,7 +974,9 @@
         "ARSENAL AUGMENTATION: EAGLE 110MM ROCKET PODS",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1163",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰110毫米火箭巢"
+        "stratagem:飞鹰110毫米火箭巢",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -949,7 +987,9 @@
         "ARSENAL AUGMENTATION: LIFT-850 JUMP PACK",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1165",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:LIFT-850 喷气背包"
+        "stratagem:LIFT-850 喷气背包",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -960,7 +1000,9 @@
         "ARSENAL AUGMENTATION: EAGLE 500KG BOMB",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1166",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰500千克炸弹"
+        "stratagem:飞鹰500千克炸弹",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -974,7 +1016,9 @@
         "stratagem:FLAM-40 火焰喷射器",
         "火焰喷射器",
         "喷火器",
-        "FLAM-40"
+        "FLAM-40",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -985,7 +1029,9 @@
         "ARSENAL AUGMENTATION: LAS-98 LASER CANNON",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1168",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:LAS-99 类星体加农炮"
+        "stratagem:LAS-99 类星体加农炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -996,7 +1042,9 @@
         "ARSENAL AUGMENTATION: EAT-17 EXPENDABLE ANTI-TANK",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1169",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:EAT-17 消耗性反坦克武器"
+        "stratagem:EAT-17 消耗性反坦克武器",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1007,7 +1055,9 @@
         "ARSENAL AUGMENTATION: RL-77 AIRBURST ROCKET LAUNCHER",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1170",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:RL-77 空爆火箭筒"
+        "stratagem:RL-77 空爆火箭筒",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1018,7 +1068,9 @@
         "ARSENAL AUGMENTATION: MD-17 ANTI-TANK MINES",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1171",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-17 反坦克地雷"
+        "stratagem:MD-17 反坦克地雷",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1032,7 +1084,9 @@
         "stratagem:轨道毒气攻击",
         "毒气打击",
         "轨道毒气",
-        "毒气空袭"
+        "毒气空袭",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1043,7 +1097,9 @@
         "ARSENAL AUGMENTATION: EXO-49 EMANCIPATOR EXOSUIT",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1173",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:EXO-49 解放者外骨骼装甲"
+        "stratagem:EXO-49 解放者外骨骼装甲",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1054,7 +1110,9 @@
         "ARSENAL AUGMENTATION: A/M-12 MORTAR SENTRY",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1174",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:A/M-23 电磁迫击炮哨戒炮"
+        "stratagem:A/M-23 电磁迫击炮哨戒炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1065,12 +1123,14 @@
         "ARSENAL AUGMENTATION: A/G-16 GATLING SENTRY",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1175",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x3A460EA5；本地明文表无此键（未发布/无本地行）"
+        "战备 hash 0x3A460EA5；本地明文表无此键（未发布/无本地行）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1176,
-      "未解效果 #1176",
+      "未确认效果 #1176",
       "未解效果",
       [
         "Unresolved effect #1176"
@@ -1093,7 +1153,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1178",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:FX-12 防护罩生成中继器"
+        "stratagem:FX-12 防护罩生成中继器",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1104,7 +1166,9 @@
         "ARSENAL AUGMENTATION: AC-8 AUTOCANNON",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1179",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:AC-8 机炮"
+        "stratagem:AC-8 机炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1115,7 +1179,9 @@
         "ARSENAL AUGMENTATION: MLS-4X COMMANDO",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1181",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MLS-4X 突击兵"
+        "stratagem:MLS-4X 突击兵",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1123,7 +1189,9 @@
       "制空权(-90秒 撤离时间)",
       "作战增减益",
       [
-        "AERIAL DOMINANCE"
+        "AERIAL DOMINANCE",
+        "空中霸主",
+        "制霸高空"
       ]
     ],
     [
@@ -1226,67 +1294,74 @@
         "ARSENAL AUGMENTATION: ORBITAL NAPALM BARRAGE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1194",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道凝固汽油弹火力网"
+        "stratagem:轨道凝固汽油弹火力网",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1195,
-      "民主空间站建造工地：一期",
+      "DSS建筑工地 - 第1阶段",
       "设施与星球标记",
       [
         "DSS 建设工地 - 第一阶段",
         "DSS Construction Site- Phase 1",
         "DSS CONSTRUCTION SITE - PHASE 1",
         "democracy_station_phase_1",
-        "presence:democracy_station_phase_1"
+        "presence:democracy_station_phase_1",
+        "民主空间站建造工地：一期"
       ]
     ],
     [
       1196,
-      "民主空间站后勤枢纽",
+      "DSS物流中心",
       "设施与星球标记",
       [
         "DSS 后勤枢纽",
         "DSS Logistics Hub",
         "DSS LOGISTICS HUB",
         "civilian_cargo",
-        "presence:civilian_cargo"
+        "presence:civilian_cargo",
+        "民主空间站后勤枢纽"
       ]
     ],
     [
       1197,
-      "异种昆虫学研究中心",
+      "异星昆虫学研究中心",
       "设施与星球标记",
       [
         "外星昆虫学中心",
         "Xenoentomology Center",
         "XENOENTOMOLOGY CENTER",
         "research_bio_research",
-        "presence:research_bio_research"
+        "presence:research_bio_research",
+        "异种昆虫学研究中心"
       ]
     ],
     [
       1198,
-      "深地幔锻造厂区",
+      "深部地幔铸造复合体",
       "设施与星球标记",
       [
         "深地幔锻造综合体",
         "Deep Mantle Forge Complex",
         "DEEP MANTLE FORGE COMPLEX",
         "manufacturing_forge",
-        "presence:manufacturing_forge"
+        "presence:manufacturing_forge",
+        "深地幔锻造厂区"
       ]
     ],
     [
       1199,
-      "民主空间站建造工地：二期",
+      "DSS建筑工地 - 第2阶段",
       "设施与星球标记",
       [
         "DSS 建设工地 - 第二阶段",
         "DSS Construction Site- Phase 2",
         "DSS CONSTRUCTION SITE - PHASE 2",
         "democracy_station_phase_2",
-        "presence:democracy_station_phase_2"
+        "presence:democracy_station_phase_2",
+        "民主空间站建造工地：二期"
       ]
     ],
     [
@@ -1297,12 +1372,14 @@
         "ARSENAL AUGMENTATION: A/ARC-3 TESLA TOWER",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1200",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:A/ARC-3 特斯拉塔"
+        "stratagem:A/ARC-3 特斯拉塔",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1201,
-      "未解效果 #1201",
+      "未确认效果 #1201",
       "未解效果",
       [
         "Unresolved effect #1201"
@@ -1343,13 +1420,14 @@
     ],
     [
       1205,
-      "民主空间站建造工地：三期",
+      "DSS建筑工地 - 第3阶段",
       "设施与星球标记",
       [
         "DSS 建设工地 - 第三阶段",
         "DSS CONSTRUCTION SITE - PHASE 3",
         "democracy_station_phase_3",
-        "presence:democracy_station_phase_3"
+        "presence:democracy_station_phase_3",
+        "民主空间站建造工地：三期"
       ]
     ],
     [
@@ -1371,7 +1449,9 @@
         "ARSENAL AUGMENTATION: E/MG-101 HMG EMPLACEMENT",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1207",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:E/MG-101 重机枪炮台"
+        "stratagem:E/MG-101 重机枪炮台",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1379,7 +1459,9 @@
       "星球轰炸（!!激活星球轰炸!!）",
       "空间站与战术行动",
       [
-        "PLANETARY BOMBARDMENT"
+        "PLANETARY BOMBARDMENT",
+        "星球轟炸",
+        "星球轰炸"
       ]
     ],
     [
@@ -1390,7 +1472,9 @@
         "EAGLE STORM",
         "鹰式风暴",
         "飞鹰毒气空袭",
-        "飞鹰风暴毒气"
+        "飞鹰风暴毒气",
+        "飛鷹風暴",
+        "“飞鹰”风暴"
       ]
     ],
     [
@@ -1400,7 +1484,9 @@
       [
         "轨道封锁（空间优化）",
         "ORBITAL BLOCKADE",
-        "绝地喷射仓空间优化 (轨道封锁)"
+        "绝地喷射仓空间优化 (轨道封锁)",
+        "軌道封鎖",
+        "轨道封锁"
       ]
     ],
     [
@@ -1445,7 +1531,8 @@
       [
         "星球轰炸",
         "BOMBARDMENT LIBERATION BOOST",
-        "PLANETARY BOMBARDMENT"
+        "PLANETARY BOMBARDMENT",
+        "星球轟炸"
       ]
     ],
     [
@@ -1455,7 +1542,9 @@
       [
         "轨道封锁（风味文本）",
         "ORBITAL BLOCKADE",
-        "无参"
+        "无参",
+        "軌道封鎖",
+        "轨道封锁"
       ]
     ],
     [
@@ -1464,23 +1553,26 @@
       "空间站与战术行动",
       [
         "飞鹰风暴（DSS守住防线，风味文本）",
-        "EAGLE STORM"
+        "EAGLE STORM",
+        "飛鷹風暴",
+        "“飞鹰”风暴"
       ]
     ],
     [
       1217,
-      "民主空间站（DSS）",
+      "民主空间站",
       "设施与星球标记",
       [
         "民主空间站",
         "DEMOCRACY SPACE STATION",
         "democracy_station_final",
-        "presence:democracy_station_final"
+        "presence:democracy_station_final",
+        "民主空间站（DSS）"
       ]
     ],
     [
       1218,
-      "未解效果 #1218",
+      "未确认效果 #1218",
       "未解效果",
       [
         "Unresolved effect #1218"
@@ -1530,7 +1622,7 @@
     ],
     [
       1225,
-      "未解效果 #1225",
+      "未确认效果 #1225",
       "作战增减益",
       [
         "Unresolved effect #1225"
@@ -1544,7 +1636,9 @@
         "ARSENAL AUGMENTATION: FAF-14 SPEAR",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1226",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:FAF-14 飞矛"
+        "stratagem:FAF-14 飞矛",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1555,7 +1649,9 @@
         "ARSENAL AUGMENTATION: MG-43 MACHINE GUN",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1227",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MG-43 机枪"
+        "stratagem:MG-43 机枪",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1600,7 +1696,9 @@
         "ARSENAL AUGMENTATION: MD-8 GAS MINES",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1231",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-8 毒气地雷"
+        "stratagem:MD-8 毒气地雷",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1621,7 +1719,9 @@
         "ARSENAL AUGMENTATION: STA-X3 W.A.S.P. LAUNCHER",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1233",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:StA-X3 W.A.S.P. 发射器"
+        "stratagem:StA-X3 W.A.S.P. 发射器",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1642,18 +1742,21 @@
         "ARSENAL AUGMENTATION: MD-17 ANTI-TANK MINES",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1235",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-17 反坦克地雷"
+        "stratagem:MD-17 反坦克地雷",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1236,
-      "公民监视与安全中心",
+      "公民监控和安全中心",
       "设施与星球标记",
       [
         "平民监控与安全中心",
         "CENTER FOR CIVILIAN SURVEILLANCE AND SAFETY",
         "civilian_surveillance",
-        "presence:civilian_surveillance"
+        "presence:civilian_surveillance",
+        "公民监视与安全中心"
       ]
     ],
     [
@@ -1664,7 +1767,9 @@
         "ARSENAL AUGMENTATION: ORBITAL 380MM HE BARRAGE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1237",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道380毫米高爆火力网"
+        "stratagem:轨道380毫米高爆火力网",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1678,13 +1783,14 @@
     ],
     [
       1239,
-      "喷射旅生产工厂",
+      "喷气旅孵化厂",
       "设施与星球标记",
       [
         "喷气旅孵化厂",
         "JET BRIGADE FACTORIES",
         "bot_facility_jetbrigade",
-        "presence:bot_facility_jetbrigade"
+        "presence:bot_facility_jetbrigade",
+        "喷射旅生产工厂"
       ]
     ],
     [
@@ -1700,13 +1806,14 @@
     ],
     [
       1241,
-      "破碎星球",
+      "破裂星球",
       "星球环境与通路",
       [
-        "破裂星球",
         "FRACTURED PLANET",
+        "破裂星球",
         "destroyed_by_black_hole",
-        "presence:destroyed_by_black_hole"
+        "presence:destroyed_by_black_hole",
+        "破碎星球"
       ]
     ],
     [
@@ -1732,12 +1839,14 @@
     ],
     [
       1244,
-      "孢子爆裂变种（敌人）",
+      "孢裂变种（星图标签）",
       "配套星图词条",
       [
+        "Spore Burst Strain (Map Tag)",
         "孢裂",
         "Spore Burst Strain (Enemies)",
-        "Unresolved effect #1244"
+        "Unresolved effect #1244",
+        "孢子爆裂变种（敌人）"
       ]
     ],
     [
@@ -1770,7 +1879,9 @@
         "ARSENAL AUGMENTATION: MD-8 GAS MINES",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1247",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-8 毒气地雷"
+        "stratagem:MD-8 毒气地雷",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1837,7 +1948,9 @@
         "ARSENAL AUGMENTATION: MG-206 HEAVY MACHINE GUN",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1254",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MG-206 重机枪"
+        "stratagem:MG-206 重机枪",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1856,7 +1969,9 @@
         "ARSENAL AUGMENTATION: E/GL-21 GRENADIER BATTLEMENT",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1256",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:E/GL-21 掷弹兵阵地"
+        "stratagem:E/GL-21 掷弹兵阵地",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1883,7 +1998,9 @@
         "爱国者外骨骼冷却时间减少(-35%)",
         "EXOSUIT RESERVES",
         "Temporary equipment #1261",
-        "DSS 临时装备:EXO-45 爱国者外骨骼装甲"
+        "DSS 临时装备:EXO-45 爱国者外骨骼装甲",
+        "外骨骼裝甲貯藏",
+        "外骨骼装甲储备"
       ]
     ],
     [
@@ -1905,7 +2022,9 @@
         "ARSENAL AUGMENTATION: M-105 STALWART",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1263",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:M-105 盟友"
+        "stratagem:M-105 盟友",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -1950,18 +2069,19 @@
     ],
     [
       1269,
-      "庞大宿主舰队",
+      "大军",
       "敌情与变种",
       [
         "大军 (图标)",
         "The Great Host",
         "illuminate_fleet",
-        "presence:illuminate_fleet"
+        "presence:illuminate_fleet",
+        "庞大宿主舰队"
       ]
     ],
     [
       1270,
-      "未解效果 #1270",
+      "未确认效果 #1270",
       "未解效果",
       [
         "Unresolved effect #1270"
@@ -1969,9 +2089,10 @@
     ],
     [
       1271,
-      "未解效果 #1271",
+      "未确认效果 #1271（社区记录见于超级地球）",
       "未解效果",
       [
+        "Unresolved effect #1271 (reported on Super Earth)",
         "Unresolved effect #1271"
       ]
     ],
@@ -2017,7 +2138,9 @@
         "ARSENAL AUGMENTATION: FX-12 SHIELD GENERATOR RELAY",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1276",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:FX-12 防护罩生成中继器"
+        "stratagem:FX-12 防护罩生成中继器",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2028,7 +2151,9 @@
         "ARSENAL AUGMENTATION: ORBITAL NAPALM BARRAGE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1277",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道凝固汽油弹火力网"
+        "stratagem:轨道凝固汽油弹火力网",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2047,7 +2172,9 @@
         "ARSENAL AUGMENTATION: M-102 FAST RECONNAISSANCE VEHICLE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1279",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:M-102 快速侦察载具"
+        "stratagem:M-102 快速侦察载具",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2058,7 +2185,9 @@
         "ARSENAL AUGMENTATION: ORBITAL SMOKE STRIKE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1280",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道烟雾攻击"
+        "stratagem:轨道烟雾攻击",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2069,17 +2198,20 @@
         "ARSENAL AUGMENTATION: EAGLE SMOKE STRIKE",
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1281",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰烟雾攻击"
+        "stratagem:飞鹰烟雾攻击",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1282,
-      "绝地潜兵训练设施",
+      "绝地潜兵训练基地",
       "设施与星球标记",
       [
         "HELLDIVER TRAINING FACILITIES",
         "military_helldiver_training",
-        "presence:military_helldiver_training"
+        "presence:military_helldiver_training",
+        "绝地潜兵训练设施"
       ]
     ],
     [
@@ -2114,23 +2246,25 @@
     ],
     [
       1286,
-      "新希望城建造工地",
+      "希望新城建造区",
       "设施与星球标记",
       [
         "新希望建设工地",
         "NEW HOPE CONSTRUCTION SITE",
         "construction_hope",
-        "presence:construction_hope"
+        "presence:construction_hope",
+        "新希望城建造工地"
       ]
     ],
     [
       1287,
-      "新希望城",
+      "希望新城",
       "设施与星球标记",
       [
         "NEW HOPE CITY",
         "completed_hope",
-        "presence:completed_hope"
+        "presence:completed_hope",
+        "新希望城"
       ]
     ],
     [
@@ -2154,24 +2288,26 @@
     ],
     [
       1291,
-      "新志向城",
+      "志向新城",
       "设施与星球标记",
       [
         "新抱负城",
         "NEW ASPIRATION CITY",
         "completed_aspiration",
-        "presence:completed_aspiration"
+        "presence:completed_aspiration",
+        "新志向城"
       ]
     ],
     [
       1292,
-      "新向往城",
+      "盛盼新城",
       "设施与星球标记",
       [
         "新渴望城",
         "NEW YEARNING CITY",
         "completed_yearning",
-        "presence:completed_yearning"
+        "presence:completed_yearning",
+        "新向往城"
       ]
     ],
     [
@@ -2194,12 +2330,13 @@
     ],
     [
       1295,
-      "暴政公园 2",
+      "第二代暴政公园",
       "设施与星球标记",
       [
         "TYRANNY PARK 2",
         "civilian_bug_park",
-        "presence:civilian_bug_park"
+        "presence:civilian_bug_park",
+        "暴政公园 2"
       ]
     ],
     [
@@ -2263,22 +2400,25 @@
     ],
     [
       1303,
-      "破地变种（敌人）",
+      "爆裂变种（星图标签）",
       "配套星图词条",
       [
+        "Rupture Strain (Map Tag)",
         "爆裂变种",
         "RUPTURE STRAIN (ENEMIES)",
-        "Unresolved effect #1303"
+        "Unresolved effect #1303",
+        "破地变种（敌人）"
       ]
     ],
     [
       1304,
-      "阿尔法前哨站",
+      "阿尔法哨站",
       "未解效果",
       [
         "未解效果 #1304",
         "OUTPOST ALPHA",
-        "Unresolved effect #1304"
+        "Unresolved effect #1304",
+        "阿尔法前哨站"
       ]
     ],
     [
@@ -2333,13 +2473,15 @@
     ],
     [
       1310,
-      "破地变种",
+      "爆裂变种（局内效果）",
       "敌情与变种",
       [
+        "Rupture Strain (Presence)",
         "爆裂变种(图标)",
         "RUPTURE STRAIN",
         "bugs_burrower",
-        "presence:bugs_burrower"
+        "presence:bugs_burrower",
+        "破地变种"
       ]
     ],
     [
@@ -2450,13 +2592,14 @@
     ],
     [
       1324,
-      "超镁铁质矿场",
+      "超镁铁矿井",
       "设施与星球标记",
       [
         "超镁铁质矿区",
         "ULTRAMAFIC MINE",
         "manufacturing_industry",
-        "presence:manufacturing_industry"
+        "presence:manufacturing_industry",
+        "超镁铁质矿场"
       ]
     ],
     [
@@ -2519,7 +2662,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1331",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:CQC-1（One True Flag）"
+        "stratagem:CQC-1（One True Flag）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2559,7 +2704,7 @@
     ],
     [
       1336,
-      "未解效果 #1336",
+      "未确认效果 #1336",
       "弹药与补给",
       [
         "Unresolved effect #1336"
@@ -2603,7 +2748,7 @@
     ],
     [
       1341,
-      "未解效果 #1341",
+      "未确认效果 #1341",
       "未解效果",
       [
         "Unresolved effect #1341"
@@ -2611,13 +2756,14 @@
     ],
     [
       1342,
-      "异见者拘禁中心（CECOD）",
+      "异见监禁中心 (CECOD)",
       "设施与星球标记",
       [
         "异见禁锢中心(CECOD)",
         "CENTER FOR THE CONFINEMENT OF DISSIDENCE (CECOD)",
         "dissident_prison",
-        "presence:dissident_prison"
+        "presence:dissident_prison",
+        "异见者拘禁中心（CECOD）"
       ]
     ],
     [
@@ -2641,20 +2787,22 @@
     ],
     [
       1345,
-      "装备实验：轨道120mm高爆/电磁弹火力网",
+      "轨道120MM高爆/电磁弹火力网",
       "实验性战备变体",
       [
         "ORBITAL 120MM HE/EMS BARRAGE",
-        "modifier 行 #6"
+        "modifier 行 #6",
+        "装备实验：轨道120mm高爆/电磁弹火力网"
       ]
     ],
     [
       1346,
-      "装备实验：燃烧加特林火力网",
+      "燃烧加特林火力网",
       "实验性战备变体",
       [
         "INCENDIARY GATLING BARRAGE",
-        "modifier 行 #2"
+        "modifier 行 #2",
+        "装备实验：燃烧加特林火力网"
       ]
     ],
     [
@@ -2664,7 +2812,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1347",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:LIFT-860 悬浮背包"
+        "stratagem:LIFT-860 悬浮背包",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2674,7 +2824,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1348",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:GL-52（De-Escalator）"
+        "stratagem:GL-52（De-Escalator）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -2684,16 +2836,19 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1349",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:AX/ARC-3（K-9）"
+        "stratagem:AX/ARC-3（K-9）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1350,
-      "装备实验：烟幕增强型游走火力网",
+      "烟幕增强型游走火力网",
       "实验性战备变体",
       [
         "SMOKE-ENHANCED WALKING BARRAGE",
-        "modifier 行 #14"
+        "modifier 行 #14",
+        "装备实验：烟幕增强型游走火力网"
       ]
     ],
     [
@@ -2703,18 +2858,21 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1351",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:PORTABLE HELLBOMB"
+        "stratagem:PORTABLE HELLBOMB",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1352,
-      "普通黑洞",
+      "常规黑洞",
       "星球环境与通路",
       [
         "稳定黑洞",
         "CONVENTIONAL BLACK HOLE",
         "destroyed_by_death_laser",
-        "presence:destroyed_by_death_laser"
+        "presence:destroyed_by_death_laser",
+        "普通黑洞"
       ]
     ],
     [
@@ -2828,7 +2986,9 @@
       "制空权(-30秒 撤离时间)",
       "作战增减益",
       [
-        "AERIAL DOMINANCE"
+        "AERIAL DOMINANCE",
+        "空中霸主",
+        "制霸高空"
       ]
     ],
     [
@@ -2845,7 +3005,9 @@
       "弹药紧缺(-50% 弹匣)",
       "弹药与补给",
       [
-        "LESS BATTLEFIELD AMMO"
+        "LESS BATTLEFIELD AMMO",
+        "減少戰場彈藥",
+        "战场弹药减少"
       ]
     ],
     [
@@ -2858,7 +3020,7 @@
     ],
     [
       1368,
-      "未解效果 #1368",
+      "未确认效果 #1368",
       "未解效果",
       [
         "Unresolved effect #1368"
@@ -2890,43 +3052,47 @@
     ],
     [
       1373,
-      "一级异界风暴",
+      "1级异界风暴",
       "事件作战",
       [
         "CLASS 1 EXOSTORM",
         "illuminate_ritual_storm_lvl1",
-        "presence:illuminate_ritual_storm_lvl1"
+        "presence:illuminate_ritual_storm_lvl1",
+        "一级异界风暴"
       ]
     ],
     [
       1374,
-      "二级异界风暴",
+      "2级异界风暴",
       "事件作战",
       [
         "CLASS 2 EXOSTORM",
         "illuminate_ritual_storm_lvl2",
-        "presence:illuminate_ritual_storm_lvl2"
+        "presence:illuminate_ritual_storm_lvl2",
+        "二级异界风暴"
       ]
     ],
     [
       1375,
-      "三级异界风暴",
+      "3级异界风暴",
       "事件作战",
       [
         "CLASS 3 EXOSTORM",
         "illuminate_ritual_storm_lvl3",
-        "presence:illuminate_ritual_storm_lvl3"
+        "presence:illuminate_ritual_storm_lvl3",
+        "三级异界风暴"
       ]
     ],
     [
       1376,
-      "寂域笼罩",
+      "寂域",
       "星球环境与通路",
       [
         "寂域（旧）（船舰天空盒）",
         "The Void",
         "illuminate_rift",
-        "presence:illuminate_rift"
+        "presence:illuminate_rift",
+        "寂域笼罩"
       ]
     ],
     [
@@ -2973,7 +3139,7 @@
     ],
     [
       1381,
-      "未解效果 #1381",
+      "未确认效果 #1381",
       "未解效果",
       [
         "Unresolved effect #1381"
@@ -2981,7 +3147,7 @@
     ],
     [
       1382,
-      "未解效果 #1382",
+      "未确认效果 #1382",
       "未解效果",
       [
         "Unresolved effect #1382"
@@ -2994,7 +3160,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1383",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:轨道加特林（普通型）"
+        "stratagem:轨道加特林（普通型）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3015,13 +3183,15 @@
     ],
     [
       1386,
-      "孢子爆裂变种",
+      "孢裂变种（局内效果）",
       "敌情与变种",
       [
+        "Spore Burst Strain (Presence)",
         "孢裂（图标）",
         "SPORE BURST STRAIN",
         "bugs_gloom",
-        "presence:bugs_gloom"
+        "presence:bugs_gloom",
+        "孢子爆裂变种"
       ]
     ],
     [
@@ -3042,7 +3212,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1388",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:CQC-1（One True Flag）"
+        "stratagem:CQC-1（One True Flag）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3052,7 +3224,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1389",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:DARK FLUID VESSEL"
+        "stratagem:DARK FLUID VESSEL",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3062,7 +3236,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1390",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:CQC-20（Breaching Hammer）"
+        "stratagem:CQC-20（Breaching Hammer）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3072,7 +3248,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1392",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:M-103（Supply FRV）"
+        "stratagem:M-103（Supply FRV）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3082,7 +3260,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1393",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:M-104（Incinerator FRV）"
+        "stratagem:M-104（Incinerator FRV）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3096,13 +3276,14 @@
     ],
     [
       1395,
-      "终结族控制系统 TCS+",
+      "终结族遏制体系+",
       "设施与星球标记",
       [
         "终结族遏制系统 TCS+",
         "TERMINID CONTROL SYSTEM+",
         "tcs_wall",
-        "presence:tcs_wall"
+        "presence:tcs_wall",
+        "终结族控制系统 TCS+"
       ]
     ],
     [
@@ -3121,7 +3302,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1397",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:AX/TX-13（Dog Breath）"
+        "stratagem:AX/TX-13（Dog Breath）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3131,7 +3314,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1398",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:A/GM-17 毒气迫击炮哨戒炮"
+        "stratagem:A/GM-17 毒气迫击炮哨戒炮",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3141,7 +3326,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1399",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:TX-41 灭菌者"
+        "stratagem:TX-41 灭菌者",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3188,7 +3375,7 @@
     ],
     [
       1404,
-      "未解效果 #1404",
+      "未确认效果 #1404",
       "未解效果",
       [
         "Unresolved effect #1404"
@@ -3196,7 +3383,7 @@
     ],
     [
       1405,
-      "未解效果 #1405",
+      "未确认效果 #1405",
       "未解效果",
       [
         "Unresolved effect #1405"
@@ -3204,23 +3391,25 @@
     ],
     [
       1406,
-      "寂域侧边星图区域",
+      "寂域内部星球",
       "未解效果",
       [
         "未解效果 #1406",
         "SIDEBOARD VOID",
-        "Unresolved effect #1406"
+        "Unresolved effect #1406",
+        "寂域侧边星图区域"
       ]
     ],
     [
       1407,
-      "寂域入口（已验证）",
+      "寂域通路",
       "星球环境与通路",
       [
         "寂域通路（访问寂域）",
         "VOID GATEWAY",
         "illuminate_rift_sideboard_gate",
-        "presence:illuminate_rift_sideboard_gate"
+        "presence:illuminate_rift_sideboard_gate",
+        "寂域入口（已验证）"
       ]
     ],
     [
@@ -3261,13 +3450,14 @@
     ],
     [
       1412,
-      "寂域异常源头",
+      "异常地点",
       "星球环境与通路",
       [
         "寂域星球（星图选择音效）",
         "ANOMALY LOCATION",
         "operation_rift_source",
-        "presence:operation_rift_source"
+        "presence:operation_rift_source",
+        "寂域异常源头"
       ]
     ],
     [
@@ -3293,7 +3483,7 @@
     ],
     [
       1415,
-      "未解效果 #1415",
+      "监视者刷怪 -70%",
       "未解效果",
       [
         "Unresolved effect #1415"
@@ -3306,7 +3496,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1416",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:SH-32 防护罩生成背包"
+        "stratagem:SH-32 防护罩生成背包",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3336,7 +3528,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1419",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:飞鹰毒气攻击"
+        "stratagem:飞鹰毒气攻击",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3346,7 +3540,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1420",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-6 反步兵雷区"
+        "stratagem:MD-6 反步兵雷区",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3356,7 +3552,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1421",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-I4 燃烧地雷"
+        "stratagem:MD-I4 燃烧地雷",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3366,7 +3564,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1422",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:MD-8 毒气地雷"
+        "stratagem:MD-8 毒气地雷",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3376,7 +3576,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1423",
         "WEAPONS EXPERIMENTATION",
-        "stratagem:TD-110（Maelstrom）"
+        "stratagem:TD-110（Maelstrom）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3393,7 +3595,9 @@
       "飞鹰风暴",
       "空间站与战术行动",
       [
-        "EAGLE STORM"
+        "EAGLE STORM",
+        "飛鷹風暴",
+        "“飞鹰”风暴"
       ]
     ],
     [
@@ -3403,7 +3607,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1426",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x8DFA4622；本地明文表无此键（未发布/无本地行）"
+        "战备 hash 0x8DFA4622；本地明文表无此键（未发布/无本地行）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3413,7 +3619,9 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1427",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x166D0C91；本地明文表无此键（未发布/无本地行）"
+        "战备 hash 0x166D0C91；本地明文表无此键（未发布/无本地行）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
@@ -3423,12 +3631,14 @@
       [
         "Temporary stratagem: WEAPONS EXPERIMENTATION #1428",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x0C064A00；本地明文表无此键（未发布/无本地行）"
+        "战备 hash 0x0C064A00；本地明文表无此键（未发布/无本地行）",
+        "武器實驗",
+        "武器试验"
       ]
     ],
     [
       1429,
-      "未解效果 #1429",
+      "食腐虫/扑袭虫刷怪 +3000%",
       "未解效果",
       [
         "Unresolved effect #1429"
