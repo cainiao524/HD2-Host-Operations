@@ -1038,7 +1038,7 @@ const PlanetEffectEntry planet_effects[] = {
     { 1405u, "未确认效果 #1405", "未解效果", "Unresolved effect #1405" },
     { 1406u, "寂域内部星球", "未解效果", "未解效果 #1406 | SIDEBOARD VOID | Unresolved effect #1406 | 寂域侧边星图区域" },
     { 1407u, "寂域通路", "星球环境与通路", "寂域通路（访问寂域） | VOID GATEWAY | illuminate_rift_sideboard_gate | presence:illuminate_rift_sideboard_gate | 寂域入口（已验证）" },
-    { 1408u, "寂域", "星球环境与通路", "illuminate_rift_mesh | presence:illuminate_rift_mesh" },
+    { 1408u, "寂域（特殊 BGM）", "星球环境与通路", "The Void (Special BGM) | illuminate_rift_mesh | presence:illuminate_rift_mesh" },
     { 1409u, "寂域星球（天空盒、选择音效及浏览效果）", "星球环境与通路", "illuminate_rift_other_planets | presence:illuminate_rift_other_planets" },
     { 1410u, "虚空集群一", "星球环境与通路", "void_cluster_one | presence:void_cluster_one" },
     { 1411u, "虚空集群二", "星球环境与通路", "void_cluster_two | presence:void_cluster_two" },

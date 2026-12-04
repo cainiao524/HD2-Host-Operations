@@ -3414,9 +3414,10 @@
     ],
     [
       1408,
-      "寂域",
+      "寂域（特殊 BGM）",
       "星球环境与通路",
       [
+        "The Void (Special BGM)",
         "illuminate_rift_mesh",
         "presence:illuminate_rift_mesh"
       ]
