@@ -533,5 +533,8 @@ const IdText effect_text[] = {
     { 1401u, { { "SEAF", "SEAF", "超级地球武装部队" } } },
     { 1407u, { { "虛無通道", "VOID GATEWAY", "寂域通路" } } },
     { 1412u, { { "異常地點", "ANOMALY LOCATION", "异常地点" } } },
+    { 1426u, { { "飛鷹掠空秀", "Eagle Fly By", "飞鹰掠过" } } },
+    { 1427u, { { "軌道彩紙秀", "ORBITAL CONFETTI", "轨道彩纸秀" } } },
+    { 1428u, { { "軌道電磁炮攻擊", "ORBITAL RAILCANNON STRIKE", "轨道炮攻击" } } },
 };
 const size_t effect_text_count = sizeof(effect_text) / sizeof(effect_text[0]);

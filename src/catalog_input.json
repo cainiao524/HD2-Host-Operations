@@ -3398,32 +3398,41 @@
     ],
     [
       1426,
-      "未发布战备 #1426（本地资源未确认）",
+      "飞鹰掠过",
       "临时配发战备",
       [
-        "Temporary stratagem: WEAPONS EXPERIMENTATION #1426",
+        "EAGLE FLY BY",
+        "飛鷹掠空秀",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x8DFA4622；本地明文表无此键（未发布/无本地行）"
+        "武器實驗",
+        "武器试验",
+        "type32 values=[2381989410, 4]；mixId=0x8DFA4622 → itemId=0x0443BC93（EAGLE FLY BY）"
       ]
     ],
     [
       1427,
-      "未发布战备 #1427（本地资源未确认）",
+      "轨道彩纸秀",
       "临时配发战备",
       [
-        "Temporary stratagem: WEAPONS EXPERIMENTATION #1427",
+        "ORBITAL CONFETTI",
+        "軌道彩紙秀",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x166D0C91；本地明文表无此键（未发布/无本地行）"
+        "武器實驗",
+        "武器试验",
+        "type32 values=[376245393, 0]；mixId=0x166D0C91 → itemId=0xFE5DC262（ORBITAL CONFETTI）"
       ]
     ],
     [
       1428,
-      "未发布战备 #1428（本地资源未确认）",
+      "轨道炮攻击",
       "临时配发战备",
       [
-        "Temporary stratagem: WEAPONS EXPERIMENTATION #1428",
+        "ORBITAL RAILCANNON STRIKE",
+        "軌道電磁炮攻擊",
         "WEAPONS EXPERIMENTATION",
-        "战备 hash 0x0C064A00；本地明文表无此键（未发布/无本地行）"
+        "武器實驗",
+        "武器试验",
+        "type32 values=[201738752, 0]；父物品 0x0C064A00 → 子项 itemId=0xA39552A5，mixId=0x82FAD744（与 GWE 1154 相同）"
       ]
     ],
     [
